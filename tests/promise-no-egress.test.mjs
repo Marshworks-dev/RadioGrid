@@ -6,7 +6,7 @@
  * Two layers. The hosted CSP, matched exactly, is what the browser enforces.
  * A real Chromium run then walks every screen (walkEverything in
  * browser-harness.mjs) with no CSP at all and the service worker running, and
- * every request attempted from any frame or the worker must be one the
+ * every request or WebSocket attempted from any frame or the worker must be one the
  * promise allows: Radio Browser only on the paths the app uses, media only at
  * a stream address the radio holds, offers or was given.
  * Breakers live in tests/promise-breakers.mjs; tests/promises.test.mjs runs

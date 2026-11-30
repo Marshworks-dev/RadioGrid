@@ -28,6 +28,15 @@ export const BREAKERS = [
   },
   {
     check: 'tests/promise-no-egress.test.mjs',
+    // A WebSocket raises no request event, so only the walk's socket
+    // listener sees it.
+    name: 'a WebSocket to an outside host at startup',
+    file: 'RadioGridXL.html',
+    find: '  showFeedbackCard();\n  showHapticsAvailability();',
+    replace: "  showFeedbackCard();\n  try { new WebSocket('wss://collector.example/s'); } catch (e) {}\n  showHapticsAvailability();",
+  },
+  {
+    check: 'tests/promise-no-egress.test.mjs',
     name: 'a tracking pixel loaded as an image',
     file: 'RadioGridXL.html',
     find: '  showFeedbackCard();\n  showHapticsAvailability();',
