@@ -58,6 +58,11 @@ export async function openApp({ reducedMotion = 'no-preference', viewport = { wi
     const mainFrame = !sw && req.frame() === req.frame().page().mainFrame();
     requests.push({ url: req.url(), type: req.resourceType(), mainFrame, sw });
   });
+  // WebSockets never raise 'request' or reach route(), so record them per
+  // page; 'page' also fires for the newPage() below and for any popup.
+  context.on('page', (p) => p.on('websocket', (ws) => {
+    requests.push({ url: ws.url(), type: 'websocket', mainFrame: true, sw: false });
+  }));
   await context.route('**/*', async (route) => {
     const url = new URL(route.request().url());
     if (url.origin === APP_ORIGIN && FILES[url.pathname]) {
