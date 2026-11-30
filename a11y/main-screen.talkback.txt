@@ -1,9 +1,12 @@
 # a11y-smoke TalkBack transcript
-# target: http://localhost:3900/
+# target: https://radio.marshworks.dev/
 
 ## TalkBack stops (real Android TalkBack)
-1. RadioGrid — tap 5 times for settings, button
+1. RadioGrid. heading 1
 2. Connection: idle, status
-3. Off, SomaFM Groove Salad, toggle button. Ambient and downtempo, 24/7
-4. Off, SomaFM Drone Zone, toggle button. Atmospheric textures with minimal beats
-5. Stop playback, button. disabled
+3. Settings. Button
+4. Radio Paradise Mellow Mix. Button. Soft rock and acoustic, no ads. In Audio streams
+5. WWOZ. Button. Jazz and blues from New Orleans
+6. Old Time Radio. Button. Radio dramas and comedy, 1930s–50s
+7. Classical KUSC. Button. Classical from Los Angeles
+8. Stop playback. Button. disabled. Out of Audio streams
