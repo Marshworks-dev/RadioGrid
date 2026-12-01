@@ -190,6 +190,28 @@ Five quick taps are hard with a switch, by voice or with a screen reader. For so
 
 A radio that was set up before the Settings button existed keeps its settings behind the logo until someone turns the switch on.
 
+## Keep the radio on screen
+
+On a tablet that's only used as a radio, you can pin RadioGrid to the screen. Pinned, the Home and Back buttons do nothing, so the listener can't leave the radio by accident. Nothing gets installed or wiped, and the tablet works normally once you unpin it.
+
+**Android tablet**
+
+1. Install **RadioGrid: Big Button Radio** from Google Play, open it, and set up the stations. Play each one once to check it works.
+2. If the tablet has no screen lock, set one in the tablet's **Settings** → **Security**. You'll need it to unpin.
+3. In **Settings**, search for **pin** and turn on **App pinning**. On Samsung it's called **Pin windows**. Also turn on **Ask for PIN before unpinning**, which Samsung calls **Lock device when unpinning**.
+4. In **Settings** → **Display**, set **Screen timeout** to the longest choice, and keep the tablet plugged in.
+5. Open RadioGrid. Open the list of recent apps (swipe up from the bottom and hold, or tap the square button), tap the RadioGrid icon at the top of its card, and tap **Pin**.
+
+**To unpin:** swipe up from the bottom and hold, or hold **Back** and the square button together. Then enter the tablet's PIN.
+
+**If the screen goes dark:** while a station plays, the screen stays on. When nothing is playing, it turns off after the screen timeout like any tablet. Press the tablet's power button and the radio is right there, still pinned.
+
+**After a restart the tablet comes up unpinned.** Open RadioGrid and pin it again. The first time it opens after a restart, it can sit on the RadioGrid logo for up to a minute. Wait for it rather than tapping. If someone else looks after the tablet, tell them this is the one thing to do after a restart.
+
+**iPad:** Apple's **Guided Access** does the same job. Turn it on in **Settings** → **Accessibility** → **Guided Access**, open RadioGrid from your Home Screen, then triple-click the top (or Home) button to start it.
+
+Before handing the tablet over, use [Export Backup](#backup-and-restore) and keep the file with the tablet's notes. If the tablet is ever reset, that file brings the stations back.
+
 ## Backup and restore
 
 ![The Backup section](shots/backup.webp)
@@ -214,7 +236,7 @@ RadioGrid used to live at marsh.city/radio. It now lives at **radio.marshworks.d
 RadioGrid can sit on your home screen like a regular app and open full screen:
 
 - **iPhone or iPad (Safari):** tap the Share button, then **Add to Home Screen**.
-- **Android (Chrome):** tap the **⋮** menu, then **Add to Home screen** or **Install app**.
+- **Android:** install **RadioGrid: Big Button Radio** from Google Play, or in Chrome tap the **⋮** menu, then **Add to Home screen** or **Install app**.
 - **Computer (Chrome or Edge):** click the install icon at the right end of the address bar.
 
 On Android and on computers, the installed app keeps the same stations and settings as the browser you installed it from. On iPhone and iPad it starts fresh, so set up your stations in the Home Screen app. If you already set them up in Safari, [Backup and restore](#backup-and-restore) moves them across.
