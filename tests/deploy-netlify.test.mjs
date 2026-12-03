@@ -85,6 +85,20 @@ test('a missing or empty Keychain item stops with a plain message — unhappy pa
   assert.throws(() => readToken(() => '  \n'), /is empty/);
 });
 
+/** A stand-in for execFileSync that fails the way security does, with its exit code. */
+const securityExits = (status) => () => { const e = new Error('security: some keychain error'); if (status !== undefined) e.status = status; throw e; };
+
+test('a locked keychain says locked and how to unlock it, not that the item is missing — unhappy path', () => {
+  assert.throws(() => readToken(securityExits(36)), (err) =>
+    err.message.startsWith('the login keychain is locked') && err.message.includes('security unlock-keychain') && !err.message.includes('no Keychain item'));
+});
+
+test('a cancelled Keychain prompt, or any other failure, is named for what it is — unhappy path', () => {
+  assert.throws(() => readToken(securityExits(128)), /was cancelled\. Run it again and click Allow/);
+  assert.throws(() => readToken(securityExits(51)), (err) => err.message.includes('(security exited 51)') && !err.message.includes('no Keychain item'));
+  assert.throws(() => readToken(securityExits()), /security exited without a code/);
+});
+
 test('a file holding the token is caught before upload; the real build holds none — unhappy path', async () => {
   const files = await defaultBuild();
   assert.deepEqual(filesHoldingToken(files, TOKEN), []);
