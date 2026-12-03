@@ -17,13 +17,13 @@ const TOKEN = 'nfp_test-token-never-printed';
 
 /** The hosted files for the default build, gathered from a throwaway copy
     so this repo's dist/ (which may hold a branded build) is never read. */
-async function defaultBuild() {
+async function defaultBuild(opts) {
   const dir = mkdtempSync(join(tmpdir(), 'rg-netlify-test-'));
   try {
-    for (const f of [...SHELL_FILES, 'sw.js', 'feedback', 'licenses', 'privacy', 'twa/assetlinks.json']) cpSync(join(repo, f), join(dir, f), { recursive: true });
+    for (const f of [...SHELL_FILES, 'sw.js', 'feedback', 'licenses', 'privacy', 'twa/assetlinks.json', 'web']) cpSync(join(repo, f), join(dir, f), { recursive: true });
     mkdirSync(join(dir, 'dist'));
     cpSync(join(repo, 'RadioGridXL.html'), join(dir, 'dist', 'RadioGridXL.html'));
-    return await hostedFiles(dir);
+    return await hostedFiles(dir, opts);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -151,4 +151,29 @@ test('a build with no dot paths gets no _redirects, and an existing _redirects s
   const plain = [{ name: 'index.html', data: 'x' }];
   assert.deepEqual(forNetlify(plain), plain);
   assert.throws(() => forNetlify([...plain, { name: '_redirects', data: '' }, { name: '.well-known/a.json', data: '{}' }]), /already has a _redirects/);
+});
+
+// ── Search engines: robots.txt and sitemap.xml ────────────────────────────
+test(`robots.txt and sitemap.xml ship at the root of ${HOST}, and name only its pages`, async () => {
+  const files = await defaultBuild();
+  const get = (name) => files.find((f) => f.name === name);
+  const robots = get('robots.txt');
+  assert.ok(robots, 'robots.txt ships');
+  assert.ok(String(robots.data).split('\n').includes(`Sitemap: https://${HOST}/sitemap.xml`), 'robots.txt names the sitemap');
+  assert.doesNotMatch(String(robots.data), /^Disallow: \/\s*$/m, 'nothing is shut out');
+  const sitemap = get('sitemap.xml');
+  assert.ok(sitemap, 'sitemap.xml ships');
+  const locs = [...String(sitemap.data).matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+  assert.ok(locs.includes(`https://${HOST}/`), 'the radio itself is listed');
+  for (const loc of locs) {
+    const url = new URL(loc);
+    assert.equal(url.host, HOST, `${loc} is on ${HOST}`);
+    const file = url.pathname === '/' ? 'index.html' : `${url.pathname.slice(1)}index.html`;
+    assert.ok(get(file), `${loc} is a page this deploy ships (${file})`);
+  }
+});
+
+test('the moved build carries no robots.txt or sitemap.xml — unhappy path', async () => {
+  const moved = await defaultBuild({ moved: true });
+  assert.deepEqual(moved.filter((f) => ['robots.txt', 'sitemap.xml'].includes(f.name)), []);
 });
