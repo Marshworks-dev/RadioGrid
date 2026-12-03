@@ -1,8 +1,9 @@
 /**
  * What a hosted copy gets on top of the default build, and the full list of
- * files a hosted copy serves. Used by sync-radio-to-marshcity.mjs (marsh.city/
- * radio) and deploy-radio-to-netlify.mjs (radio.marshworks.dev); dev tooling
- * only, never shipped.
+ * files a hosted copy serves. Used by deploy-radio-to-netlify.mjs
+ * (radio.marshworks.dev); the moved build is what radios that opened the old
+ * address (marsh.city/radio) still hold in their service-worker cache, kept
+ * here so tests cover it. Dev tooling only, never shipped.
  *
  * - A Content-Security-Policy <meta>. GitHub Pages can't send response
  *   headers, so without it the hosted PWA had none (only the Docker server
