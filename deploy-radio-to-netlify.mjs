@@ -91,9 +91,15 @@ export function readToken(exec = execFileSync) {
   let out
   try {
     out = exec('security', ['find-generic-password', '-s', KEYCHAIN_SERVICE, '-w'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })
-  } catch {
-    // security's own message can echo the query; this one says what to do.
-    throw new Error(`no Keychain item "${KEYCHAIN_SERVICE}" on this Mac, so there's no Netlify token to deploy with. Add it with: security add-generic-password -s ${KEYCHAIN_SERVICE} -a netlify -w`)
+  } catch (err) {
+    // security's own message can echo the query; these say what to do.
+    // Its exit code is the low byte of the OSStatus: 44 = item not found
+    // (-25300), 36 = no prompt possible, as from a shell with no window while
+    // the keychain is locked (-25308), 128 = the prompt was cancelled (-128).
+    if (err.status === 36) throw new Error(`the login keychain is locked, and this shell can't show the unlock prompt. In a plain terminal, run: security unlock-keychain ~/Library/Keychains/login.keychain-db && npm run deploy:netlify`)
+    if (err.status === 128) throw new Error(`reading the Keychain item "${KEYCHAIN_SERVICE}" was cancelled. Run it again and click Allow when macOS asks.`)
+    if (err.status === 44) throw new Error(`no Keychain item "${KEYCHAIN_SERVICE}" on this Mac, so there's no Netlify token to deploy with. Add it with: security add-generic-password -s ${KEYCHAIN_SERVICE} -a netlify -w`)
+    throw new Error(`couldn't read the Keychain item "${KEYCHAIN_SERVICE}" (security exited ${err.status ?? 'without a code'}).`)
   }
   const token = String(out).trim()
   if (!token) throw new Error(`the Keychain item "${KEYCHAIN_SERVICE}" is empty.`)
