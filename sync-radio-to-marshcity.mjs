@@ -1,15 +1,11 @@
 /**
- * Sync the hosted RadioGridXL PWA into the marsh.city GitHub Pages repo.
+ * Sync RadioGrid's how-to guide and project-page screenshots into the
+ * marsh.city GitHub Pages repo.
  *
- * marsh.city/radio is a *copy* of this app's hosted build living in a separate
- * Astro/Pages repo (public/radio/). Pushing THIS repo does not update it — the
- * copy silently drifts (that's how v7.5.1's off-center icon stayed live after
- * the fix shipped here). This script is the single source of truth for that
- * copy: rebuild the default profile, then write the six hosted files across, plus the feedback, licenses and privacy pages.
- * The hosted copy gets two extras on top of the build (hosted-build.mjs): a
- * CSP meta tag, and a content hash in sw.js's cache name so any change to the
- * shell reaches installed apps.
- * It also carries the how-to guide (guide/guide.md + guide/shots/) into the
+ * The app itself is hosted only at radio.marshworks.dev (deploy-radio-to-
+ * netlify.mjs). marsh.city/radio is now a set of forwarding pages kept in the
+ * marsh.city repo, and this script never writes there.
+ * It carries the how-to guide (guide/guide.md + guide/shots/) into the
  * site's `guides` collection, so the guide ships with the build it describes,
  * and the project page's screenshots (guide/page/). The project page's words
  * are written by hand in marsh.city, so it checks them instead: the page must
@@ -39,13 +35,12 @@ import { copyFile, access, readFile, writeFile, readdir, mkdir, rm, cp, mkdtemp 
 import { join, dirname } from 'node:path'
 import { tmpdir } from 'node:os'
 import { fileURLToPath } from 'node:url'
-import { cacheVersionOf, appVersionOf, releaseNeedsUpdatesEntry, hostedFiles, SHIPPED_INPUTS } from './hosted-build.mjs'
+import { appVersionOf, releaseNeedsUpdatesEntry, SHIPPED_INPUTS } from './hosted-build.mjs'
 import { readFileSync, readdirSync } from 'node:fs'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const repo = __dirname
 const marshRepo = process.env.MARSHCITY_REPO || join(repo, '..', 'marsh.city')
-const radioDir = join(marshRepo, 'public', 'radio')
 const deploy = process.argv.includes('--deploy')
 
 // The guide: markdown into the site's content collection, screenshots into
@@ -59,7 +54,7 @@ const PAGE_SHOTS = 'public/images/radiogridxl/page'
 const PAGE_SHOTS_URL = /\/images\/radiogridxl\/page\/([a-z0-9-]+)\.webp/g
 // The home page's featured projects, each with its card image.
 const SHOWCASE = 'src/data/showcase.json'
-const SYNCED_PATHS = ['public/radio', GUIDE_MD, GUIDE_SHOTS, PAGE_SHOTS, PROJECT_PAGE]
+const SYNCED_PATHS = [GUIDE_MD, GUIDE_SHOTS, PAGE_SHOTS, PROJECT_PAGE]
 
 const run = (cmd, args, cwd) =>
   execFileSync(cmd, args, { cwd, stdio: 'inherit' })
@@ -71,52 +66,34 @@ const indent = (text) => text.split('\n').map(l => `      ${l}`).join('\n')
 async function main() {
   // Fail loud if the Pages repo isn't where we expect — never half-sync.
   try {
-    await access(radioDir)
+    await access(join(marshRepo, '.git'))
   } catch {
-    console.error(`✗ marsh.city radio dir not found: ${radioDir}`)
+    console.error(`✗ marsh.city repo not found: ${marshRepo}`)
     console.error(`  Set MARSHCITY_REPO to the marsh.city repo root and retry.`)
     process.exit(1)
   }
 
   checkPreconditions()
 
-  const before = committedVersions()
-
-  console.log('• Building default profile → dist/RadioGridXL.html')
-  run('node', ['build-profile.mjs', 'default'], repo)
-
   // Where the sync writes: marsh.city itself for a deploy, a temporary copy
   // of its synced paths for a dry run.
   const stage = deploy ? null : await stageMarshCity()
   try {
-    await syncInto(stage ? stage.tree : marshRepo, before, stage)
+    await syncInto(stage ? stage.tree : marshRepo, stage)
   } finally {
     if (stage) await rm(stage.dir, { recursive: true, force: true })
   }
 }
 
 /** Sync into `root` and show what changed; on --deploy, commit and push it. */
-async function syncInto(root, before, stage) {
-  console.log(`• Writing the hosted shell → ${stage ? 'a temporary copy of marsh.city' : radioDir}`)
-  await writeHostedShell(root)
-
-  console.log('• Copying the how-to guide + screenshots')
+async function syncInto(root, stage) {
+  const version = appVersionOf(readFileSync(join(repo, 'RadioGridXL.html'), 'utf8'))
+  console.log(`• Copying the how-to guide + screenshots (v${version}) → ${stage ? 'a temporary copy of marsh.city' : marshRepo}`)
   await syncGuide(root)
   console.log('• Copying the project-page screenshots')
   await mirrorShots(join(repo, 'guide', 'page'), join(root, PAGE_SHOTS))
 
-  const after = await hostedVersions(root)
-  // "none" when marsh.city has no radio copy committed yet (the first deploy).
-  console.log(`\n• Version: ${before.app ? `v${before.app}` : 'none'} → v${after.app}`)
-  console.log(`  Cache:   ${before.cache || 'none'} → ${after.cache}`)
-
-  // A direct edit in marsh.city (anything but a sync) is about to be replaced.
-  const last = git(['log', '-1', '--format=%h %s', '--', 'public/radio'], marshRepo)
-  if (last && !/^\S+ radio: sync /.test(last)) {
-    console.warn(`⚠ public/radio was last changed outside this script (${last}); this sync replaces that change.`)
-  }
-
-  console.log('\n• Changes in marsh.city (radio, guide, project page):')
+  console.log('\n• Changes in marsh.city (guide, project page):')
   showChanges(root, stage)
 
   if (!deploy) {
@@ -131,7 +108,7 @@ async function syncInto(root, before, stage) {
   // on one). Pathspec-scoped so unrelated staged work in marsh.city is ignored.
   try {
     execFileSync('git', ['-C', marshRepo, 'diff', '--cached', '--quiet', '--', ...SYNCED_PATHS])
-    console.log('\n✓ radio, guide and project page already up to date — nothing to commit or push.')
+    console.log('\n✓ guide and project page already up to date — nothing to commit or push.')
     return
   } catch (err) {
     if (err.status !== 1) throw err  // 1 = differences; anything else is a real error
@@ -139,8 +116,8 @@ async function syncInto(root, before, stage) {
 
   console.log('\n• Committing + pushing (triggers GitHub Pages deploy)')
   // Commit only the synced paths, never whatever else happens to be staged
-  // there. The message ties the live build to its RadioGridXL commit.
-  const message = `radio: sync RadioGridXL v${after.app} (${git(['rev-parse', '--short', 'HEAD'], repo)})`
+  // there. The message ties the guide to its RadioGrid commit.
+  const message = `radio: sync RadioGrid v${version} guide (${git(['rev-parse', '--short', 'HEAD'], repo)})`
   run('git', ['-C', marshRepo, 'commit', '-m', message, '--', ...SYNCED_PATHS], marshRepo)
   run('git', ['-C', marshRepo, 'push'], marshRepo)
   console.log('\n✓ Pushed. Pages Action will build + deploy in ~1 min.')
@@ -282,31 +259,6 @@ function showChanges(root, stage) {
   for (const args of [['status', '--short'], ['diff', '--stat']]) {
     execFileSync('git', [...config, ...args, '--', ...SYNCED_PATHS], { cwd: root, env, stdio: 'inherit' })
   }
-}
-
-/** Write the hosted copy into `root` (marsh.city, or a dry run's copy). */
-async function writeHostedShell(root) {
-  const radioDir = join(root, 'public', 'radio')
-  // marsh.city/radio is the old address: it only ever gets the moved build.
-  for (const { name, data } of await hostedFiles(repo, { moved: true })) {
-    await mkdir(dirname(join(radioDir, name)), { recursive: true })
-    await writeFile(join(radioDir, name), data)
-  }
-}
-
-/** The app version and cache name marsh.city has committed: what the last
-    deploy shipped. Not the working tree, which can hold a copy nobody
-    committed. A file not committed yet (the first deploy) gives null. */
-function committedVersions() {
-  const committed = git(['ls-tree', '--name-only', 'HEAD', '--', 'public/radio/index.html', 'public/radio/sw.js'], marshRepo).split('\n')
-  const show = (f) => committed.includes(`public/radio/${f}`) ? git(['show', `HEAD:public/radio/${f}`], marshRepo) : ''
-  return { app: appVersionOf(show('index.html')), cache: cacheVersionOf(show('sw.js')) }
-}
-
-/** The app version and cache name under `root`: what this sync just wrote. */
-async function hostedVersions(root) {
-  const read = async (f) => { try { return await readFile(join(root, 'public', 'radio', f), 'utf8') } catch { return '' } }
-  return { app: appVersionOf(await read('index.html')), cache: cacheVersionOf(await read('sw.js')) }
 }
 
 /**

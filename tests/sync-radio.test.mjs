@@ -14,7 +14,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { appVersionOf, isMarkedMoved } from '../hosted-build.mjs';
+import { appVersionOf } from '../hosted-build.mjs';
 
 const repo = join(dirname(fileURLToPath(import.meta.url)), '..');
 const APP_VERSION = appVersionOf(readFileSync(join(repo, 'RadioGridXL.html'), 'utf-8'));
@@ -23,10 +23,10 @@ const APP_VERSION = appVersionOf(readFileSync(join(repo, 'RadioGridXL.html'), 'u
 // only its shape matters here.
 const BUILD_INPUTS = ['sync-radio-to-marshcity.mjs', 'hosted-build.mjs', 'build-profile.mjs', 'build.mjs', 'src', 'RadioGridXL.html', 'profiles', 'sw.js', 'manifest.json', 'icon.svg', 'icon-192.png', 'icon-512.png', 'feedback', 'licenses', 'privacy'];
 
-// What the last deploy left committed in marsh.city: an older version.
+// What marsh.city keeps at the old address: forwarding pages it owns, which
+// the sync must never touch.
 const OLD_RADIO = {
-  'public/radio/index.html': '<p id="settings-version">RadioGridXL v7.5.0</p>\n',
-  'public/radio/sw.js': "const CACHE_VERSION = 'rgxl-shell-7.5.0-0badcafe';\n",
+  'public/radio/index.html': '<meta http-equiv="refresh" content="0; url=https://radio.marshworks.dev/">\n',
 };
 
 // A project page that's kept up: an Updates entry for the version going out,
@@ -75,9 +75,7 @@ function commitRepo(dir, files, message) {
 
 /**
  * The build inputs, committed (so the sync sees no uncommitted changes), and
- * a marsh.city clone whose origin has `radio` committed. public/radio is in
- * the clone either way, since the sync refuses without it; with nothing
- * committed there, that's the first deploy.
+ * a marsh.city clone whose origin has `radio` committed under public/.
  */
 function throwaway(radio, page = { [PAGE_PATH]: currentPage() }, { version } = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'rgxl-sync-'));
@@ -104,7 +102,6 @@ function throwaway(radio, page = { [PAGE_PATH]: currentPage() }, { version } = {
   git(site, 'config', 'receive.denyCurrentBranch', 'ignore');
   const marsh = join(dir, 'marsh');
   git(dir, 'clone', '--quiet', join(dir, 'site'), marsh);
-  mkdirSync(join(marsh, 'public', 'radio'), { recursive: true });
   const sync = (...args) => spawnSync(process.execPath, [join(rgxl, 'sync-radio-to-marshcity.mjs'), ...args], {
     encoding: 'utf-8', env: { ...GIT_ENV, MARSHCITY_REPO: marsh },
   });
@@ -125,12 +122,12 @@ test('a dry run changes no file in marsh.city, .git included, and still prints t
     assert.equal(run.status, 0, run.stderr);
     assert.deepEqual(snapshot(marsh), before);
     const changes = changesIn(run.stdout);
-    for (const line of [' M public/radio/index.html', ' M public/radio/sw.js', ` M ${PAGE_PATH}`,
-      ' D public/images/radiogridxl/guide/one.jpg', '?? public/radio/stray.txt', '?? public/radio/manifest.json', '?? src/content/guides/radiogridxl.md']) {
+    for (const line of [` M ${PAGE_PATH}`, ' D public/images/radiogridxl/guide/one.jpg', '?? src/content/guides/radiogridxl.md']) {
       assert.ok(changes.includes(`${line}\n`), `${line} in:\n${changes}`);
     }
     assert.doesNotMatch(changes, /staged\.md/, 'only the synced paths');
-    assert.match(changes, /^ public\/radio\/index\.html +\| +\d+ /m, 'the diff summary');
+    assert.doesNotMatch(changes, /public\/radio\//, 'the old address is marsh.city\'s own');
+    assert.match(changes, /^ src\/content\/projects\/radiogridxl\.md +\| +\d+ /m, 'the diff summary');
     assert.match(changes, /\d+ files changed, \d+ insertions/);
   } finally {
     cleanup();
@@ -160,16 +157,12 @@ test('--deploy writes into marsh.city, commits only the synced paths and pushes'
     const run = sync('--deploy');
     assert.equal(run.status, 0, run.stderr);
     assert.match(run.stdout, /• Running npm test\n/);
-    assert.match(git(marsh, 'log', '-1', '--format=%s'), new RegExp(`^radio: sync RadioGridXL v${APP_VERSION.replace(/\./g, '\\.')} \\([0-9a-f]{7,}\\)$`));
+    assert.match(git(marsh, 'log', '-1', '--format=%s'), new RegExp(`^radio: sync RadioGrid v${APP_VERSION.replace(/\./g, '\\.')} guide \\([0-9a-f]{7,}\\)$`));
     const committed = git(marsh, 'show', '--name-only', '--format=', 'HEAD').split('\n');
-    assert.ok(committed.includes('public/radio/index.html') && committed.includes(PAGE_PATH) && committed.includes('src/content/guides/radiogridxl.md'), committed.join(' '));
+    assert.ok(committed.includes(PAGE_PATH) && committed.includes('src/content/guides/radiogridxl.md'), committed.join(' '));
     assert.ok(!committed.includes('staged.md'), 'a file staged for something else stays out of the commit');
     assert.equal(git(marsh, 'status', '--porcelain'), 'A  staged.md', 'and stays staged');
     assert.equal(git(site, 'rev-parse', 'main'), git(marsh, 'rev-parse', 'HEAD'), 'pushed');
-    assert.ok(git(marsh, 'show', 'HEAD:public/radio/index.html').includes(`RadioGrid v${APP_VERSION}<`));
-    assert.ok(git(marsh, 'show', 'HEAD:public/radio/index.html').includes('http-equiv="Content-Security-Policy"'));
-    // marsh.city/radio is the old address: it only ever gets the moved build.
-    assert.ok(isMarkedMoved(git(marsh, 'show', 'HEAD:public/radio/index.html')), 'marsh.city gets the moved build');
   } finally {
     cleanup();
   }
@@ -189,29 +182,39 @@ test('a second --deploy with nothing new makes no commit', () => {
   }
 });
 
-test('the old version shown is the one marsh.city has committed, not a copy left in its working tree', () => {
+test('--deploy leaves marsh.city/radio exactly as marsh.city has it, and writes no app there', () => {
   const { marsh, sync, cleanup } = throwaway(OLD_RADIO);
   try {
-    // A newer build sitting uncommitted in marsh.city (a deploy stopped
-    // partway, a hand copy). The run must still say what it changes.
-    writeFileSync(join(marsh, 'public', 'radio', 'index.html'), '<p id="settings-version">RadioGridXL v7.6.0</p>\n');
-    writeFileSync(join(marsh, 'public', 'radio', 'sw.js'), "const CACHE_VERSION = 'rgxl-shell-7.6.0-0badf00d';\n");
-    const run = sync();
+    const run = sync('--deploy');
     assert.equal(run.status, 0, run.stderr);
-    assert.ok(run.stdout.includes(`• Version: v7.5.0 → v${APP_VERSION}\n`), run.stdout);
-    assert.match(run.stdout, /Cache: +rgxl-shell-7\.5\.0-0badcafe → rgxl-shell-\S+-[0-9a-f]{8}\n/);
+    assert.equal(readFileSync(join(marsh, 'public', 'radio', 'index.html'), 'utf-8'), OLD_RADIO['public/radio/index.html']);
+    assert.deepEqual(readdirSync(join(marsh, 'public', 'radio')), ['index.html'], 'no sw.js, manifest or pages added');
+    const committed = git(marsh, 'show', '--name-only', '--format=', 'HEAD');
+    assert.doesNotMatch(committed, /public\/radio\//);
   } finally {
     cleanup();
   }
 });
 
-test('on the first deploy, with no radio copy committed yet, the old version shows as none', () => {
-  const { sync, cleanup } = throwaway({});
+test('a marsh.city with no public/radio at all syncs fine and gets none — unhappy path', () => {
+  const { marsh, sync, cleanup } = throwaway({});
   try {
-    const run = sync();
+    const run = sync('--deploy');
     assert.equal(run.status, 0, run.stderr);
-    assert.ok(run.stdout.includes(`• Version: none → v${APP_VERSION}\n`), run.stdout);
-    assert.match(run.stdout, /Cache: +none → rgxl-shell-/);
+    assert.throws(() => statSync(join(marsh, 'public', 'radio')), { code: 'ENOENT' });
+  } finally {
+    cleanup();
+  }
+});
+
+test('a MARSHCITY_REPO that isn\'t the site stops in one plain line — unhappy path', () => {
+  const { marsh, sync, cleanup } = throwaway(OLD_RADIO);
+  try {
+    rmSync(join(marsh, '.git'), { recursive: true, force: true });
+    const run = sync('--deploy');
+    assert.equal(run.status, 1, run.stdout);
+    assert.match(run.stderr, /marsh\.city repo not found/);
+    assert.doesNotMatch(run.stderr, STACK_TRACE);
   } finally {
     cleanup();
   }
@@ -376,19 +379,6 @@ test('no project page at all stops --deploy instead of crashing — unhappy path
     assert.equal(run.status, 1, run.stdout);
     assert.ok(run.stderr.includes(`marsh.city has no project page at ${PAGE_PATH}`), run.stderr);
     assert.doesNotMatch(run.stderr, STACK_TRACE);
-  } finally {
-    cleanup();
-  }
-});
-
-test('the deploy publishes the feedback page beside the app, byte for byte', () => {
-  const { marsh, sync, cleanup } = throwaway(OLD_RADIO);
-  try {
-    const run = sync('--deploy');
-    assert.equal(run.status, 0, run.stderr);
-    assert.equal(readFileSync(join(marsh, 'public', 'radio', 'feedback', 'index.html'), 'utf-8'),
-      readFileSync(join(repo, 'feedback', 'index.html'), 'utf-8'));
-    assert.equal(git(marsh, 'status', '--porcelain'), '', 'committed with the rest');
   } finally {
     cleanup();
   }

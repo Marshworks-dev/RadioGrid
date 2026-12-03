@@ -223,7 +223,7 @@ The PIN is only included if you tick **Include the PIN**. Anyone with that file 
 
 ### If your radio says it has moved
 
-RadioGrid used to live at marsh.city/radio. It now lives at **radio.marshworks.dev**. A radio set up at the old address shows "This radio has moved" instead of its stations, and no longer plays. Your stations are still saved there, and the browser keeps each address's settings apart, so you carry them across yourself:
+RadioGrid used to live at marsh.city/radio. It now lives at **radio.marshworks.dev**, and the old address sends new visitors there. A radio set up at the old address before the move shows "This radio has moved" instead of its stations, and no longer plays. Your stations are still saved there, and the browser keeps each address's settings apart, so you carry them across yourself:
 
 1. On the radio, open settings. The PIN still works if you set one.
 2. Tap **Export Backup** in the "This radio has moved" card. Tick **Include the PIN** under Backup first if you want it too.
