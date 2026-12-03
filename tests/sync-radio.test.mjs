@@ -157,7 +157,9 @@ test('--deploy writes into marsh.city, commits only the synced paths and pushes'
     const run = sync('--deploy');
     assert.equal(run.status, 0, run.stderr);
     assert.match(run.stdout, /• Running npm test\n/);
-    assert.match(git(marsh, 'log', '-1', '--format=%s'), new RegExp(`^radio: sync RadioGrid v${APP_VERSION.replace(/\./g, '\\.')} guide \\([0-9a-f]{7,}\\)$`));
+    const subject = git(marsh, 'log', '-1', '--format=%s');
+    assert.ok(subject.startsWith(`radio: sync RadioGrid v${APP_VERSION} guide (`), subject);
+    assert.match(subject, / guide \([0-9a-f]{7,}\)$/);
     const committed = git(marsh, 'show', '--name-only', '--format=', 'HEAD').split('\n');
     assert.ok(committed.includes(PAGE_PATH) && committed.includes('src/content/guides/radiogridxl.md'), committed.join(' '));
     assert.ok(!committed.includes('staged.md'), 'a file staged for something else stays out of the commit');
