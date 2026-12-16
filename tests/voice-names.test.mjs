@@ -122,7 +122,7 @@ test('icon controls show a word to say, and their name starts with it', () => {
 const failures = new Set();
 
 test('every visible button on every screen is named by what it shows', { timeout: 240_000 }, async () => {
-  const { page, context, close } = await openApp();
+  const { page, context, close } = await openApp({ firstRun: true });
   const cdp = await context.newCDPSession(page);
   await cdp.send('DOM.enable');
   await cdp.send('Accessibility.enable');

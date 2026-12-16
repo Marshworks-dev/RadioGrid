@@ -70,11 +70,15 @@ function htmlWithProfile(name) {
  *   url           — page URL; file:// mimics the Android APK / a copied file.
  *   beforeParse   — optional fn(window) run before the app's script, for APIs
  *                   the app feature-detects once at parse time (mediaSession).
+ *   firstRun      — boot as a radio nobody has set up. Off by default: every
+ *                   boot starts with rgxl_setup saved as 'done', so the
+ *                   first-run setup bar stays out of tests that aren't about
+ *                   it. tests/setup.test.mjs turns it on.
  * Returns the jsdom `window` (all top-level `function` declarations are on it;
  * `const`/`let` module state such as `cfg` is not — assert via LocalStorage or
  * the DOM, exactly as the CDP on-device tests do).
  */
-export function loadApp({ profile, seed = {}, prefersLight = false, desktop = false, url = 'http://localhost/', beforeParse } = {}) {
+export function loadApp({ profile, seed = {}, prefersLight = false, desktop = false, url = 'http://localhost/', beforeParse, firstRun = false } = {}) {
   // Capture anything init() throws at parse time so tests can assert a clean boot.
   const bootErrors = [];
   const virtualConsole = new VirtualConsole();
@@ -108,6 +112,9 @@ export function loadApp({ profile, seed = {}, prefersLight = false, desktop = fa
         removeListener() {},
         dispatchEvent() { return false; },
       });
+      // file:// and capacitor:// are opaque origins with no localStorage in
+      // jsdom; storage there throws whatever is seeded.
+      if (!firstRun && /^https?:/.test(url)) window.localStorage.setItem('rgxl_setup', 'done');
       if (beforeParse) beforeParse(window);
     },
   });

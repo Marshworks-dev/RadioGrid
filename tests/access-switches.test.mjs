@@ -40,7 +40,8 @@ function launchWith(saved, pin = '') {
 }
 
 test('a new radio: the viewport is fixed and the Settings button shows', () => {
-  const w = loadApp();
+  const w = loadApp({ firstRun: true });
+  assert.equal(w.document.getElementById('setup-bar').hidden, false, 'a radio nobody has set up, offering setup');
   assert.match(viewport(w), /user-scalable=no/);
   assert.match(viewport(w), /maximum-scale=1/);
   assert.equal(settingsBtn(w).hidden, false);
@@ -53,8 +54,9 @@ test('a new radio in the iOS app shows the Settings button too, and one tap open
   // On http with the native bridge stubbed, as backup-native.test.mjs does:
   // jsdom gives capacitor:// no localStorage, so there the button would show
   // only because loadSettings() threw.
-  const w = loadApp({ beforeParse(win) { win.Capacitor = { Plugins: { Backup: { save() {}, open() {} } } }; } });
+  const w = loadApp({ firstRun: true, beforeParse(win) { win.Capacitor = { Plugins: { Backup: { save() {}, open() {} } } }; } });
   assert.equal(w.localStorage.getItem('rgxl_cfg'), null, 'storage works and holds nothing yet');
+  assert.equal(w.document.getElementById('setup-bar').hidden, false, 'a radio nobody has set up, offering setup');
   assert.equal(w.document.getElementById('backup-section').hidden, false, 'the app sees the bridge');
   assert.equal(settingsBtn(w).hidden, false);
   settingsBtn(w).click();

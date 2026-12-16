@@ -21,7 +21,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { openApp } from './browser-harness.mjs';
+import { openApp, SETUP_SCREENS } from './browser-harness.mjs';
 
 const THEMES = ['dark', 'light', 'mono-dark', 'mono-light', 'contrast-dark', 'contrast-light', 'night'];
 const SIZES = ['normal', 'large', 'xlarge', 'ultra'];
@@ -144,6 +144,7 @@ const settle = (page) => page.evaluate(() => new Promise((resolve) => {
 
 test('rendered text holds WCAG AA (7:1 in High Contrast) in every theme, size and screen shape, on every screen and dialog', { timeout: 300000 }, async () => {
   const problems = [];
+  const setupSeen = new Set();
   for (const screen of SCREENS) {
     // Reduce Motion so dialogs appear at once, at full strength.
     const { page, close } = await openApp({ reducedMotion: 'reduce', viewport: { width: screen.width, height: screen.height } });
@@ -160,6 +161,7 @@ test('rendered text holds WCAG AA (7:1 in High Contrast) in every theme, size an
             await page.evaluate((set) => {
               const c = JSON.parse(localStorage.getItem('rgxl_cfg') || '{}');
               localStorage.setItem('rgxl_cfg', JSON.stringify({ ...c, v: 1, ...set }));
+              localStorage.setItem('rgxl_setup', 'pending'); // setup under way: the bar shows over the stations
             }, { theme, size, advanced, settingsButton: advanced }); // the header's Settings button shows on the second pass
             await page.reload();
           };
@@ -169,6 +171,24 @@ test('rendered text holds WCAG AA (7:1 in High Contrast) in every theme, size an
           await look('stations, simple controls');
           await load('on');
           await look('stations');
+          // First-run setup, each screen by name (SETUP_SCREENS): the bar,
+          // then the three steps, with a shelf open on Stations.
+          const lookAtSetup = async (name, view = name) => {
+            // Waits: a dialog that has just opened isn't painted yet.
+            await page.locator(SETUP_SCREENS[name]).waitFor({ state: 'visible', timeout: 5000 }).catch(() => { throw new Error(`${where}: ${name} isn't showing`); });
+            setupSeen.add(name);
+            await look(view);
+          };
+          await lookAtSetup('setup bar');
+          await page.evaluate(() => window.openSetup(true));
+          await lookAtSetup('setup: stations');
+          await page.evaluate(() => document.querySelector('#setup-shelves .sb-shelf').click());
+          await lookAtSetup('setup: stations', 'setup: stations, a shelf');
+          await page.evaluate(() => window.setupSkip());
+          await lookAtSetup('setup: look');
+          await page.evaluate(() => window.setupSkip());
+          await lookAtSetup('setup: lock');
+          await page.evaluate(() => window.closeSetup(true));
           for (const id of DIALOGS) {
             await page.evaluate((id) => window.showOverlay(document.getElementById(id)), id);
             await look(id);
@@ -212,4 +232,5 @@ test('rendered text holds WCAG AA (7:1 in High Contrast) in every theme, size an
     }
   }
   assert.deepEqual([...new Set(problems)], [], 'text below the contrast the promise sets');
+  assert.deepEqual(Object.keys(SETUP_SCREENS).filter((name) => !setupSeen.has(name)), [], 'every setup screen was looked at');
 });

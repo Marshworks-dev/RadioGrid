@@ -45,7 +45,7 @@ function waysOut(origin) {
 }
 
 test('on every screen, nothing opens a website, an app or a window, even with every control tapped', { timeout: 240000 }, async () => {
-  const { page, context, close } = await openApp();
+  const { page, context, close } = await openApp({ firstRun: true });
   const left = [];
   context.on('page', (p) => { if (p !== page) left.push(`a new window: ${p.url()}`); });
   page.on('framenavigated', (f) => {
