@@ -91,9 +91,16 @@ test('laying out the same landscape phone again keeps the compact header, and th
 test("the header's padding doesn't animate, so measuring it after a change reads its final height", () => {
   const w = loadApp();
   const header = w.document.getElementById('header');
-  assert.doesNotMatch(w.getComputedStyle(header).transition, /padding|all/);
+  // The initial value is "all 0s", which animates nothing: only a real duration counts.
+  const animatesPadding = () => {
+    const cs = w.getComputedStyle(header);
+    return /padding|all/.test(cs.transitionProperty) && cs.transitionDuration.split(',').some((d) => parseFloat(d) > 0);
+  };
+  assert.equal(animatesPadding(), false);
   header.classList.add('compact');
-  assert.doesNotMatch(w.getComputedStyle(header).transition, /padding|all/);
+  assert.equal(animatesPadding(), false);
+  header.style.transition = 'padding 0.3s';
+  assert.equal(animatesPadding(), true, 'the check sees a padding transition when there is one — unhappy path');
   w.close();
 });
 
@@ -328,7 +335,10 @@ test('Ultra text takes the sizes the fit math sets in every layout, compact incl
     for (const [part, prop] of [['.btn-label', '--btn-label-size'], ['.btn-sublabel', '--btn-sub-size'], ['.btn-emoji', '--btn-emoji-size']]) {
       const el = btn.querySelector(part);
       if (!el) continue; // compact shows only the emoji
-      assert.match(w.getComputedStyle(el).fontSize, new RegExp('^var\\(' + prop + '\\b'), `${n} stations, ${part}`);
+      // The fit math's own size, whatever Ultra's stylesheet sizes say.
+      const set = w.document.getElementById('buttons').style.getPropertyValue(prop);
+      assert.match(set, /^\d+(\.\d+)?px$/, `${n} stations, ${prop} is set`);
+      assert.equal(w.getComputedStyle(el).fontSize, set, `${n} stations, ${part}`);
     }
   }
   w.close();
