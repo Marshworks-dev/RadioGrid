@@ -107,6 +107,7 @@ function hasUnsavedChanges() {
 }
 
 function closeSettings() {
+  setupAfterDiscard = false; // only Run setup again asks for setup after a Discard
   // If there are unsaved changes, show confirmation overlay
   if (hasUnsavedChanges()) {
     showOverlay(document.getElementById('discard-overlay'));
@@ -116,16 +117,20 @@ function closeSettings() {
 }
 
 function cancelDiscard() {
+  setupAfterDiscard = false;
   hideOverlay(document.getElementById('discard-overlay'));
 }
 
 function confirmDiscard() {
+  var thenSetup = setupAfterDiscard;
   hideOverlay(document.getElementById('discard-overlay'));
   doCloseSettings();
+  if (thenSetup) openSetup(false); // Run setup again, once settings are fully closed
 }
 
 /** Actually close the settings panel, reverting any unapplied changes. */
 function doCloseSettings() {
+  setupAfterDiscard = false;
   stopSettingsIdle();
   endPreview(false);
   // Revert to snapshot if settings were not applied
@@ -246,7 +251,7 @@ function endPreview(moveFocus = true) {
 // any of their own handlers run.
 document.getElementById('app').addEventListener('click', function (e) {
   if (!previewing) return;
-  if (e.target.closest('#header, #buttons, #simple-stop, #adv-transport')) {
+  if (e.target.closest('#header, #setup-bar, #buttons, #simple-stop, #adv-transport')) {
     e.preventDefault();
     e.stopPropagation();
     showPreviewHint();
@@ -390,7 +395,8 @@ function syncChips() {
       c.setAttribute('aria-checked', isSelected ? 'true' : 'false');
     });
   });
-  document.querySelectorAll('.s-switch').forEach(function(sw) {
+  // Settings' own switches: setup's Lock step keeps its switch itself.
+  document.querySelectorAll('.s-switch[data-switch]').forEach(function(sw) {
     // A greyed-out switch shows off: "on" there would be a promise it can't keep.
     sw.setAttribute('aria-checked', !sw.disabled && cfg[sw.dataset.switch] === 'on' ? 'true' : 'false');
   });
@@ -501,11 +507,14 @@ function toggleSwitch(sw) {
 
 /* Practising the way back in, before the Settings button is hidden. The
    taps count as they do on the header's logo (22-pin.js): five, with no
-   gap of two seconds between them. */
+   gap of two seconds between them. Settings' switch hides the button on
+   Done; setup's Lock step passes `onDone`, and saves it on Next. */
 let hideTapCount = 0;
 let hideTapTimer = null;
+let hideDoneAction = null;
 
-function openHidePractice(sw) {
+function openHidePractice(sw, onDone) {
+  hideDoneAction = onDone || null;
   var overlay = document.getElementById('hide-overlay');
   var logo = document.getElementById('logo-svg'), copy = document.getElementById('hide-practice-logo');
   copy.innerHTML = logo.innerHTML;
@@ -534,6 +543,7 @@ function hidePracticeTap() {
 }
 
 function cancelHide() {
+  hideDoneAction = null;
   clearTimeout(hideTapTimer);
   hideOverlay(document.getElementById('hide-overlay'));
 }
@@ -542,6 +552,9 @@ function cancelHide() {
 function finishHide() {
   if (document.getElementById('hide-done').hidden) return;
   hideOverlay(document.getElementById('hide-overlay'));
+  var action = hideDoneAction;
+  hideDoneAction = null;
+  if (action) { action(); return; }
   cfg.settingsButton = 'off';
   syncChips();
   applyAccessOptions();

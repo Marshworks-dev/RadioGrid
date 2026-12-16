@@ -45,6 +45,17 @@
     <button type="button" id="settings-btn" hidden onclick="requestSettings()"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.4 7.4 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>Settings</button>
   </header>
 
+  <!-- ========== FIRST-RUN SETUP OFFER ==========
+       A new radio only (see FIRST-RUN SETUP). A bar, never a dialog: the
+       stations below stay in reach, and renderButtons() sizes them around it. -->
+  <section id="setup-bar" aria-labelledby="setup-bar-text" hidden>
+    <span id="setup-bar-text">Set up this radio</span>
+    <span class="setup-bar-actions">
+      <button type="button" id="setup-start" onclick="setupBarStart()">Set up</button>
+      <button type="button" id="setup-not-now" onclick="setupNotNow()">Not now</button>
+    </span>
+  </section>
+
   <!-- ========== STREAM BUTTONS (rendered by JS) ========== -->
   <main id="buttons" aria-label="Audio streams"></main>
 
@@ -82,6 +93,76 @@
 
   <!-- Skip action toast — announced to screen readers -->
   <div id="skip-toast" role="status" aria-live="polite"></div>
+
+  <!-- ========== FIRST-RUN SETUP: THREE STEPS ==========
+       Before the other dialogs, so the practice dialog, the no-network
+       message and the PIN pad all open over a step. -->
+  <div class="overlay setup-step" id="setup-stations" role="dialog" aria-modal="true" aria-labelledby="setup-stations-title" aria-describedby="setup-stations-intro">
+    <div class="setup-sheet">
+      <h2 class="setup-title" id="setup-stations-title" tabindex="-1">Stations<span class="setup-count"><span class="sr-only">, </span>Step 1 of 3</span></h2>
+      <p class="setup-intro" id="setup-stations-intro">Choose up to 8 stations for this radio. Tap &#9654; to hear one before you add it.</p>
+      <div class="setup-heading-row">
+        <h3 class="setup-heading" id="setup-on-radio-label" tabindex="-1">On this radio</h3>
+        <span class="setup-station-count" id="setup-station-count"></span>
+      </div>
+      <ul class="setup-on-radio" id="setup-on-radio" aria-labelledby="setup-on-radio-label"></ul>
+      <div class="setup-note" id="setup-station-limit" hidden></div>
+      <h3 class="setup-heading" id="setup-shelves-label">Add from a shelf</h3>
+      <div id="setup-shelves" role="region" aria-labelledby="setup-shelves-label"></div>
+      <p class="s-hint">Stations are run by other people, and this app has no control over what they play.</p>
+      <div id="setup-stations-said" class="sr-only" role="status" aria-live="polite"></div>
+      <div class="setup-status" role="alert" hidden></div>
+      <div class="setup-actions">
+        <button type="button" class="setup-skip" onclick="setupSkip()">Skip</button>
+        <button type="button" class="setup-next" onclick="setupNext()">Next</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- The radio shows each look at once, above this step, so it has no backdrop. -->
+  <div class="overlay setup-step" id="setup-look" role="dialog" aria-modal="true" aria-labelledby="setup-look-title" aria-describedby="setup-look-intro">
+    <div class="setup-sheet">
+      <h2 class="setup-title" id="setup-look-title" tabindex="-1">Look<span class="setup-count"><span class="sr-only">, </span>Step 2 of 3</span></h2>
+      <p class="setup-intro" id="setup-look-intro">Pick how the radio looks. It changes as you pick, so you can see it. More choices are in settings.</p>
+      <div class="setup-presets" id="setup-presets" role="radiogroup" aria-labelledby="setup-look-title"></div>
+      <p class="s-hint" id="setup-look-own" hidden>This radio has a look of its own. Skip keeps it.</p>
+      <div class="setup-status" role="alert" hidden></div>
+      <div class="setup-actions">
+        <button type="button" class="setup-back" onclick="setupBack()">Back</button>
+        <button type="button" class="setup-skip" onclick="setupSkip()">Skip</button>
+        <button type="button" class="setup-next" onclick="setupNext()">Next</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay setup-step" id="setup-lock" role="dialog" aria-modal="true" aria-labelledby="setup-lock-title" aria-describedby="setup-lock-intro">
+    <div class="setup-sheet">
+      <h2 class="setup-title" id="setup-lock-title" tabindex="-1">Lock<span class="setup-count"><span class="sr-only">, </span>Step 3 of 3</span></h2>
+      <p class="setup-intro" id="setup-lock-intro">Keep the listener from changing things by mistake. Leave these as they are if you don't need them.</p>
+      <div class="s-switch-row setup-row">
+        <div class="s-switch-text" aria-hidden="true">
+          <div class="s-section-title" id="setup-hide-label">Hide the Settings button</div>
+          <div class="s-hint" id="setup-hide-hint">Settings then open with 5 quick taps on the logo. You'll try it first.</div>
+        </div>
+        <button type="button" class="s-switch" role="switch" id="setup-hide-switch" aria-checked="false" aria-labelledby="setup-hide-label" aria-describedby="setup-hide-hint" onclick="toggleSetupHide(this)"><span class="s-switch-knob"></span></button>
+      </div>
+      <div class="setup-row">
+        <label class="s-section-title" for="setup-pin">Set a PIN</label>
+        <div class="pin-field-row">
+          <!-- Masked as in settings, not type=password, so phones don't offer to save it. -->
+          <input class="s-input pin-masked" id="setup-pin" type="text" inputmode="numeric" maxlength="4" autocomplete="off" aria-describedby="setup-pin-hint">
+          <button type="button" class="device-btn pin-show-btn" id="setup-pin-show" aria-pressed="false" onclick="toggleSetupPinShown()">Show</button>
+        </div>
+        <div class="s-hint" id="setup-pin-hint"></div>
+      </div>
+      <div class="setup-status" role="alert" hidden></div>
+      <div class="setup-actions">
+        <button type="button" class="setup-back" onclick="setupBack()">Back</button>
+        <button type="button" class="setup-skip" onclick="setupSkip()">Skip</button>
+        <button type="button" class="setup-next" onclick="setupNext()">Finish</button>
+      </div>
+    </div>
+  </div>
 
 <!-- ========== CONNECTION ERROR OVERLAY ========== -->
   <div class="overlay" id="nonet-overlay" role="alertdialog" aria-modal="true" aria-labelledby="nonet-overlay-title" aria-describedby="nonet-overlay-body">
@@ -328,6 +409,12 @@
     <section class="s-group">
       <h2 class="s-group-title" id="g-setup">Setup</h2>
       <div class="s-card">
+        <!-- Shown where first-run setup is: see setupAvailable(). -->
+        <div class="s-section" id="setup-again-section" hidden>
+          <button type="button" class="device-btn" id="setup-again-btn" onclick="runSetupAgain()" aria-describedby="setup-again-hint">Run setup again</button>
+          <div class="s-hint" id="setup-again-hint">Stations, look and lock, one step at a time, starting from what this radio has now.</div>
+        </div>
+
         <div class="s-section s-switch-row">
           <div class="s-switch-text" aria-hidden="true">
             <div class="s-section-title" id="settingsbtn-label">Show a Settings button</div>
@@ -402,7 +489,7 @@
         </div>
       </div>
       <button id="reset-btn" onclick="confirmReset()">Reset to Defaults</button>
-      <div id="settings-version">RadioGrid v7.27.0</div>
+      <div id="settings-version">RadioGrid v7.28.0</div>
       <!-- Who made it, from PROFILE.madeBy; never a link (promise-stays-radio).
            MarshWorks gets the brand kit's "made by" block; any other maker,
            and the MonoRadio and High Contrast themes, get the plain text line. -->

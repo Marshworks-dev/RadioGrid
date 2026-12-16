@@ -274,6 +274,7 @@ function importBackupText(text) {
     setBackupStatus("Couldn't finish restoring that backup. Check the settings before you close.", true);
     return;
   }
+  markSetupDone(); // a restored radio is set up
   // A technician restoring a backup to set a new PIN must not leave
   // believing it took when storage refused it.
   if (restored === 'pin-not-saved') {

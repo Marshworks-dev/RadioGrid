@@ -128,6 +128,7 @@ function applySettings() {
 
   // Clear snapshot so closeSettings() won't revert
   cfgSnapshot = null;
+  markSetupDone(); // set up by hand: no need to offer setup
   closeSettings();
 }
 

@@ -112,7 +112,9 @@ function closeTopmostOverlay() {
   var overlays = document.querySelectorAll('.overlay.visible');
   if (overlays.length > 0) {
     var topOverlay = overlays[overlays.length - 1];
-    hideOverlay(topOverlay);
+    // A setup step closes as setup does: an unsaved look goes back.
+    if (topOverlay.classList.contains('setup-step')) closeSetup(false);
+    else hideOverlay(topOverlay);
     return true;
   }
   // A preview goes back to settings rather than closing it

@@ -63,6 +63,7 @@ function executeReset() {
   // Clear snapshot so close won't revert
   cfgSnapshot = null;
   closeSettings();
+  offerSetupAgain(); // a reset radio is offered setup again
 }
 
 
@@ -78,11 +79,15 @@ function executeReset() {
    a station-browser preview and reverts an unapplied volume, as Discard
    does.) Taps inside the guide's frame can't be seen from here, so reading
    the guide for 3 minutes brings up the prompt; one tap carries on.
+   A first-run setup step left alone gets the same prompt and closes the
+   same way, keeping the steps already saved (FIRST-RUN SETUP).
    ================================================================ */
 const SETTINGS_IDLE_MS = 3 * 60 * 1000;
 const SETTINGS_WARN_MS = 30 * 1000;
 const PIN_IDLE_MS = 60 * 1000;
 const idleOverlay = document.getElementById('idle-overlay');
+const IDLE_SETTINGS_WORDS = document.getElementById('idle-overlay-body').textContent;
+const IDLE_SETUP_WORDS = 'Setup will close soon. Steps already saved with Next are kept.';
 let settingsIdleTimer = null;
 let settingsWarnTimer = null;
 let pinIdleTimer = null;
@@ -103,7 +108,8 @@ function stopSettingsIdle() {
 
 function showIdlePrompt() {
   settingsIdleTimer = null;
-  if (!settingsOpen) return;
+  if (!settingsOpen && setupStep < 0) return;
+  document.getElementById('idle-overlay-body').textContent = settingsOpen ? IDLE_SETTINGS_WORDS : IDLE_SETUP_WORDS;
   showOverlay(idleOverlay);
   settingsWarnTimer = setTimeout(settingsTimedOut, SETTINGS_WARN_MS);
 }
@@ -111,14 +117,14 @@ function showIdlePrompt() {
 /** A tap anywhere on the prompt (its button included), or Escape. */
 function keepEditing() {
   hideOverlay(idleOverlay);
-  if (settingsOpen) startSettingsIdle();
+  if (settingsOpen || setupStep >= 0) startSettingsIdle();
 }
 
 /** Close everything settings opened, then settings, handing focus to
     nothing (a focus move is read aloud, like a tap). */
 function settingsTimedOut() {
   settingsWarnTimer = null;
-  if (!settingsOpen) return;
+  if (!settingsOpen && setupStep < 0) return;
   // Let go of focus first, while its element can still give it up: blur()
   // on a button whose dialog already closed does nothing.
   if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
@@ -131,8 +137,14 @@ function settingsTimedOut() {
   if (emoji.classList.contains('open')) { emojiPickerReturnFocus = null; closeEmojiPicker(); }
   const browser = document.getElementById('stream-browser-overlay');
   if (browser.classList.contains('open')) { quiet(browser); closeStreamBrowser(); }
+  // Last opened first, so each dialog puts back what it made inert. A
+  // setup step closes as setup does, keeping the steps already saved.
   Array.prototype.slice.call(document.querySelectorAll('.overlay.visible')).reverse()
-    .forEach(function(el) { quiet(el); hideOverlay(el); });
+    .forEach(function(el) {
+      if (el.classList.contains('setup-step')) closeSetup(true);
+      else { quiet(el); hideOverlay(el); }
+    });
+  if (!settingsOpen) return;
   quiet(document.getElementById('settings-panel'));
   doCloseSettings();
 }
@@ -153,7 +165,7 @@ function restartPinIdle() {
     the screen), and a stray key shouldn't dismiss a warning unseen. */
 function noteInput(e) {
   if (pinOverlay.classList.contains('visible')) restartPinIdle();
-  if (!settingsOpen) return;
+  if (!settingsOpen && setupStep < 0) return;
   if (idleOverlay.classList.contains('visible')) {
     if (e.type === 'keydown' && e.key === 'Escape') {
       e.stopImmediatePropagation(); // Escape here means "keep editing", not "close settings"
