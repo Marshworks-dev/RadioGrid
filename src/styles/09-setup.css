@@ -26,10 +26,7 @@
   font-weight: 800;
   cursor: pointer;
 }
-/* The main action wears the overlay button's pair (the logo's blue family in
-   the standard themes), as Resume and the other dialog buttons do. The accent
-   is amber, which filled in reads brown on the light theme. */
-#setup-start { border: 2px solid var(--overlay-btn-bg); background: var(--overlay-btn-bg); color: var(--overlay-btn-text); }
+#setup-start { border: 2px solid var(--control); background: var(--control); color: var(--on-control); }
 #setup-not-now { border: 2px solid var(--header-sub); background: transparent; color: var(--header-text); }
 
 /* The steps: a sheet like the station browser's, in an overlay that scrolls
@@ -126,7 +123,7 @@
 .setup-preset-words { display: block; margin-top: 2px; font-size: 14px; color: var(--settings-label); }
 /* Chosen: a thicker blue edge and a tick, so it isn't colour alone. The empty
    alt text keeps screen readers to "checked". */
-.setup-preset[aria-checked="true"] { border-width: 3px; border-color: var(--overlay-btn-bg); }
+.setup-preset[aria-checked="true"] { border-width: 3px; border-color: var(--control); }
 .setup-preset[aria-checked="true"] .setup-preset-name::after { content: " \2713" / ""; }
 
 .setup-row { padding: 4px 0; }
@@ -147,7 +144,7 @@
   font-weight: 800;
   cursor: pointer;
 }
-.setup-actions .setup-next { border-color: var(--overlay-btn-bg); background: var(--overlay-btn-bg); color: var(--overlay-btn-text); }
+.setup-actions .setup-next { border-color: var(--control); background: var(--control); color: var(--on-control); }
 
 @media (max-height: 480px) {
   .setup-step { padding: 8px; }

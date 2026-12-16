@@ -11,13 +11,13 @@
   }
   .stream-btn:hover::after { background: rgba(255, 255, 255, 0.04); }
   #simple-stop:hover, #simple-stop:hover + #simple-stop-inset { filter: brightness(1.15); }
-  .adv-btn:hover { color: var(--accent); }
-  .chip:hover:not(.selected) { border-color: var(--accent); color: var(--settings-text); transform: scale(1.05); }
+  .adv-btn:hover { color: var(--control); }
+  .chip:hover:not(.selected) { border-color: var(--control); color: var(--settings-text); transform: scale(1.05); }
   .chip.selected:hover { filter: brightness(1.12); }
   .overlay-btn:hover { filter: brightness(1.12); transform: scale(1.03); }
   #apply-btn:hover { filter: brightness(1.1); transform: scale(1.015); }
-  .device-btn:hover { border-color: var(--accent); color: var(--accent); }
-  #settings-close:hover { color: var(--accent); }
+  .device-btn:hover { border-color: var(--control); color: var(--control); }
+  #settings-close:hover { color: var(--control); }
 }
 
 /* --- FORCE LANDSCAPE (for MDM-locked portrait tablets) --- */
@@ -88,7 +88,7 @@
   .tap-flash.flash { animation: none; }
   #settings-panel.animated, #settings-panel.animated.previewing { transition: none; }
   /* The ring still marks what changed, held for a second, without fading. */
-  .s-changed { animation: none; box-shadow: 0 0 0 3px var(--accent); }
+  .s-changed { animation: none; box-shadow: 0 0 0 3px var(--control); }
   html.theme-fading, html.theme-fading * { transition: none !important; }
   /* The outline alone marks Back to settings: no pulse. */
   #preview-back.nudge { animation: none; }

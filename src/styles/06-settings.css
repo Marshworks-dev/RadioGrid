@@ -213,10 +213,10 @@
   background: var(--settings-label);
   transition: transform 0.2s ease-out, background-color 0.2s;
 }
-.s-switch[aria-checked="true"]::before { background: var(--accent); border-color: var(--accent); }
-.s-switch[aria-checked="true"] .s-switch-knob { transform: translateX(24px); background: var(--on-accent); }
+.s-switch[aria-checked="true"]::before { background: var(--control); border-color: var(--control); }
+.s-switch[aria-checked="true"] .s-switch-knob { transform: translateX(24px); background: var(--on-control); }
 .s-switch:disabled { opacity: 0.45; cursor: not-allowed; }
-.s-switch:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 18px; }
+.s-switch:focus-visible { outline: 2px solid var(--control); outline-offset: 2px; border-radius: 18px; }
 /* Greyed by colour, not opacity: Night's amber at 70% fell to 4.22:1.
    --settings-label is the hint colour, which holds AA in every theme. */
 .s-unavailable .s-section-title { color: var(--settings-label); }
@@ -239,7 +239,7 @@
   text-align: center;
   cursor: pointer;
 }
-.theme-swatch[aria-checked="true"] { border-color: var(--accent); }
+.theme-swatch[aria-checked="true"] { border-color: var(--control); }
 .swatch-art {
   display: flex;
   flex-direction: column;
@@ -321,7 +321,7 @@
   margin-bottom: 10px;
   cursor: pointer;
 }
-.s-check input { width: 18px; height: 18px; accent-color: var(--accent); }
+.s-check input { width: 18px; height: 18px; accent-color: var(--control); }
 .s-row { margin-bottom: 12px; }
 .s-row:last-child { margin-bottom: 0; }
 .s-label {
@@ -344,7 +344,7 @@
 }
 /* Addresses stay monospace, where telling l from 1 and 0 from O matters. */
 .s-input[data-field="url"] { font-family: monospace; }
-.s-input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.s-input:focus { outline: 2px solid var(--control); outline-offset: 1px; }
 
 /* -- Selection chips (theme, size, etc.) -- */
 /* No fade: at 70% this 10px text fell under 4.5:1 (4.4 in Dark, 2.9 in Night). */
@@ -381,7 +381,7 @@
   /* Reset button defaults for keyboard accessibility */
   font-family: inherit;
 }
-.chip.selected { border-color: var(--accent); color: var(--accent-text); }
+.chip.selected { border-color: var(--control); color: var(--control-text); }
 .chip:disabled { opacity: 0.45; cursor: not-allowed; filter: none; }
 .chip:active { filter: brightness(1.2); }
 
@@ -410,7 +410,7 @@ html.is-ios .ios-hide { display: none; }
   cursor: pointer;
 }
 #vol-slider:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--control);
   outline-offset: 4px;
 }
 #vol-slider::-webkit-slider-thumb {
@@ -418,7 +418,7 @@ html.is-ios .ios-hide { display: none; }
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: var(--accent);
+  background: var(--control);
   cursor: pointer;
 }
 #vol-val {

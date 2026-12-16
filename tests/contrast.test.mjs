@@ -360,13 +360,15 @@ test('small text holds 4.5:1 in every theme (7:1 in High Contrast): PIN error, R
     check('station browser All shelves', style('.sb-back'), browser);
     check('station browser result line', style('.sb-result-meta'), browser);
     check('station browser Added', style('.sb-result-added'), browser);
-    // Buttons filled with the accent: Search, + Add, Apply & Close, and the
-    // sleep options and PIN keys while pressed.
-    for (const sel of ['.stream-browser-search button', '.sb-result-add', '#apply-btn', '.sleep-opt:active', '.pin-key:active']) {
+    // Buttons filled with the control colour: Search, + Add, Apply & Close,
+    // setup's Set up and Next, and the sleep options and PIN keys while pressed.
+    for (const sel of ['.stream-browser-search button', '.sb-result-add', '#apply-btn', '#setup-start', '.setup-actions .setup-next', '.sleep-opt:active', '.pin-key:active']) {
       const b = style(sel);
-      assert.equal(b.background ?? need(sel).background, 'var(--accent)', `${sel} is filled with the accent`);
-      check(`${sel} text on the accent`, b, c(tk['--accent']).rgb);
+      assert.equal(b.background ?? need(sel).background, 'var(--control)', `${sel} is filled with the control colour`);
+      check(`${sel} text on the control colour`, b, c(tk['--control']).rgb);
     }
+    // The control colour as an edge or a switch (not text) holds 3:1 on the panel.
+    measure(problems, `${theme} control colour on the settings panel`, c(tk['--control']).rgb, panel, 3);
     const mood = style('.sb-mood');
     check('mood chip', mood, layered(mood.background));
     const chosenMood = style('.sb-mood[aria-checked="true"]');

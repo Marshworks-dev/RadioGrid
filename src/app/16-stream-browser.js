@@ -751,8 +751,8 @@ function toggleSbPreview(url, btn) {
   preview.play().catch(function() {});
   btn.innerHTML = '&#9724;';
   btn.setAttribute('aria-label', btn.getAttribute('aria-label').replace('Preview', 'Stop preview of'));
-  btn.style.background = 'var(--accent)';
-  btn.style.color = 'var(--on-accent)';
+  btn.style.background = 'var(--control)';
+  btn.style.color = 'var(--on-control)';
   // Only this preview may end itself: the one stopSbPreview() just discarded
   // still fires a late 'error' (clearing its src does that), and must not stop
   // the preview that replaced it.

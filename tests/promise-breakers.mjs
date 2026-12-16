@@ -250,8 +250,8 @@ export const BREAKERS = [
     check: 'tests/contrast.test.mjs',
     name: 'a High Contrast token that passes AA but not 7:1',
     file: 'RadioGridXL.html',
-    find: 'html.theme-contrast-dark {\n  --accent: #ffff00;\n  --on-accent: #000000;\n  --btn-mark: #ffff00;\n  --btn-failed-bg: #000000;\n  --btn-failed-text: #a6a6a6;\n  --accent-text: #ffff00;\n  --danger: #ff9999;\n\n  --header-bg: #000000;\n  --header-text: #ffffff;',
-    replace: 'html.theme-contrast-dark {\n  --accent: #ffff00;\n  --on-accent: #000000;\n  --btn-mark: #ffff00;\n  --btn-failed-bg: #000000;\n  --btn-failed-text: #a6a6a6;\n  --accent-text: #ffff00;\n  --danger: #ff9999;\n\n  --header-bg: #000000;\n  --header-text: #8a8a8a;',
+    find: 'html.theme-contrast-dark {\n  --accent: #ffff00;\n  --on-accent: #000000;\n  --control: var(--accent);\n  --on-control: var(--on-accent);\n  --control-text: var(--accent-text);\n  --btn-mark: #ffff00;\n  --btn-failed-bg: #000000;\n  --btn-failed-text: #a6a6a6;\n  --accent-text: #ffff00;\n  --danger: #ff9999;\n\n  --header-bg: #000000;\n  --header-text: #ffffff;',
+    replace: 'html.theme-contrast-dark {\n  --accent: #ffff00;\n  --on-accent: #000000;\n  --control: var(--accent);\n  --on-control: var(--on-accent);\n  --control-text: var(--accent-text);\n  --btn-mark: #ffff00;\n  --btn-failed-bg: #000000;\n  --btn-failed-text: #a6a6a6;\n  --accent-text: #ffff00;\n  --danger: #ff9999;\n\n  --header-bg: #000000;\n  --header-text: #8a8a8a;',
   },
   {
     check: 'tests/contrast.test.mjs',

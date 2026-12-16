@@ -43,6 +43,13 @@
   /* Accent used as small text, and the colour of errors and LIVE. The light
      themes set darker ones so small text holds 4.5:1. */
   --accent-text: var(--accent);
+  /* Controls in settings, setup and the PIN pad: switches, chosen chips and
+     filled buttons (Apply, Search, + Add, Next). The standard themes use the
+     logo's blue family, since the amber accent filled in reads brown on the
+     light theme; every other theme points these back at its accent. */
+  --control: #59c4e5;
+  --on-control: #0c2039;
+  --control-text: var(--control);
   --danger: #ff6b6b;
 
   --header-bg: #0d0d1a;
@@ -96,6 +103,8 @@ html.theme-light {
   --btn-failed-bg: #ccccdd;
   --btn-failed-text: #444466;
   --accent-text: #8a5300;
+  --control: #1a3a6b;
+  --on-control: #ffffff;
   --danger: #b71c1c;
 
   --header-bg: #eaeaf4;
@@ -143,6 +152,9 @@ html.theme-light {
 html.theme-mono-dark {
   --accent: #b0b0b0;
   --on-accent: #111111;
+  --control: var(--accent);
+  --on-control: var(--on-accent);
+  --control-text: var(--accent-text);
 
   --header-bg: #0a0a0c;
   --header-text: #e0e0e0;
@@ -197,6 +209,9 @@ html.theme-mono-dark {
 html.theme-mono-light {
   --accent: #404040;
   --on-accent: #ffffff;
+  --control: var(--accent);
+  --on-control: var(--on-accent);
+  --control-text: var(--accent-text);
   --danger: #a03030;
 
   --header-bg: #f0eeeb;
@@ -256,6 +271,9 @@ html.theme-mono-light {
 html.theme-contrast-dark {
   --accent: #ffff00;
   --on-accent: #000000;
+  --control: var(--accent);
+  --on-control: var(--on-accent);
+  --control-text: var(--accent-text);
   --btn-mark: #ffff00;
   --btn-failed-bg: #000000;
   --btn-failed-text: #a6a6a6;
@@ -319,6 +337,9 @@ html.theme-contrast-dark {
 html.theme-contrast-light {
   --accent: #0000b0;
   --on-accent: #ffffff;
+  --control: var(--accent);
+  --on-control: var(--on-accent);
+  --control-text: var(--accent-text);
   --btn-mark: #000000;
   --btn-failed-bg: #ffffff;
   --btn-failed-text: #4a4a4a;
@@ -386,6 +407,9 @@ html.theme-night {
   color-scheme: dark;
   --accent: #d09440;
   --on-accent: #111111;
+  --control: var(--accent);
+  --on-control: var(--on-accent);
+  --control-text: var(--accent-text);
   --btn-mark: #d09440;
   --btn-failed-bg: #0e0904;
   --btn-failed-text: #987654;
@@ -1356,7 +1380,7 @@ html.is-desktop .overlay-body { font-size: 20px; }
   min-width: 100px;
   text-align: center;
 }
-.sleep-opt:active { background: var(--accent); color: var(--on-accent); }
+.sleep-opt:active { background: var(--control); color: var(--on-control); }
 .sleep-opt.cancel { border-color: var(--stop-active-text); color: var(--stop-active-text); }
 .sleep-opt.cancel[hidden] { display: none; }
 
@@ -1377,7 +1401,7 @@ html.is-desktop .overlay-body { font-size: 20px; }
   background: transparent;
   transition: background 0.15s, border-color 0.15s;
 }
-.pin-dot.filled { background: var(--accent); border-color: var(--accent); }
+.pin-dot.filled { background: var(--control); border-color: var(--control); }
 .pin-dot.wrong { background: var(--danger); border-color: var(--danger); }
 
 #pin-pad {
@@ -1398,7 +1422,7 @@ html.is-desktop .overlay-body { font-size: 20px; }
   cursor: pointer;
   transition: background 0.15s, transform 0.1s;
 }
-.pin-key:active { background: var(--accent); color: var(--on-accent); transform: scale(0.95); }
+.pin-key:active { background: var(--control); color: var(--on-control); transform: scale(0.95); }
 .pin-key-wide { font-size: 14px; font-weight: 700; }
 .pin-field-row { display: flex; gap: 8px; align-items: stretch; }
 .pin-field-row .s-input { flex: 1; min-width: 0; }
@@ -1687,10 +1711,10 @@ html.is-desktop .overlay-body { font-size: 20px; }
   background: var(--settings-label);
   transition: transform 0.2s ease-out, background-color 0.2s;
 }
-.s-switch[aria-checked="true"]::before { background: var(--accent); border-color: var(--accent); }
-.s-switch[aria-checked="true"] .s-switch-knob { transform: translateX(24px); background: var(--on-accent); }
+.s-switch[aria-checked="true"]::before { background: var(--control); border-color: var(--control); }
+.s-switch[aria-checked="true"] .s-switch-knob { transform: translateX(24px); background: var(--on-control); }
 .s-switch:disabled { opacity: 0.45; cursor: not-allowed; }
-.s-switch:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 18px; }
+.s-switch:focus-visible { outline: 2px solid var(--control); outline-offset: 2px; border-radius: 18px; }
 /* Greyed by colour, not opacity: Night's amber at 70% fell to 4.22:1.
    --settings-label is the hint colour, which holds AA in every theme. */
 .s-unavailable .s-section-title { color: var(--settings-label); }
@@ -1713,7 +1737,7 @@ html.is-desktop .overlay-body { font-size: 20px; }
   text-align: center;
   cursor: pointer;
 }
-.theme-swatch[aria-checked="true"] { border-color: var(--accent); }
+.theme-swatch[aria-checked="true"] { border-color: var(--control); }
 .swatch-art {
   display: flex;
   flex-direction: column;
@@ -1795,7 +1819,7 @@ html.is-desktop .overlay-body { font-size: 20px; }
   margin-bottom: 10px;
   cursor: pointer;
 }
-.s-check input { width: 18px; height: 18px; accent-color: var(--accent); }
+.s-check input { width: 18px; height: 18px; accent-color: var(--control); }
 .s-row { margin-bottom: 12px; }
 .s-row:last-child { margin-bottom: 0; }
 .s-label {
@@ -1818,7 +1842,7 @@ html.is-desktop .overlay-body { font-size: 20px; }
 }
 /* Addresses stay monospace, where telling l from 1 and 0 from O matters. */
 .s-input[data-field="url"] { font-family: monospace; }
-.s-input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.s-input:focus { outline: 2px solid var(--control); outline-offset: 1px; }
 
 /* -- Selection chips (theme, size, etc.) -- */
 /* No fade: at 70% this 10px text fell under 4.5:1 (4.4 in Dark, 2.9 in Night). */
@@ -1855,7 +1879,7 @@ html.is-desktop .overlay-body { font-size: 20px; }
   /* Reset button defaults for keyboard accessibility */
   font-family: inherit;
 }
-.chip.selected { border-color: var(--accent); color: var(--accent-text); }
+.chip.selected { border-color: var(--control); color: var(--control-text); }
 .chip:disabled { opacity: 0.45; cursor: not-allowed; filter: none; }
 .chip:active { filter: brightness(1.2); }
 
@@ -1884,7 +1908,7 @@ html.is-ios .ios-hide { display: none; }
   cursor: pointer;
 }
 #vol-slider:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--control);
   outline-offset: 4px;
 }
 #vol-slider::-webkit-slider-thumb {
@@ -1892,7 +1916,7 @@ html.is-ios .ios-hide { display: none; }
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: var(--accent);
+  background: var(--control);
   cursor: pointer;
 }
 #vol-val {
@@ -1957,7 +1981,7 @@ html.is-ios .ios-hide { display: none; }
 .stream-entry .name-warn {
   font-size: 11px;
   line-height: 1.35;
-  color: var(--accent-text);
+  color: var(--control-text);
   background: rgba(240, 192, 64, 0.10);
   border-radius: 6px;
   padding: 6px 8px;
@@ -1985,7 +2009,7 @@ html.is-ios .ios-hide { display: none; }
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--accent-text);
+  color: var(--control-text);
   background: rgba(240, 192, 64, 0.12);
   padding: 2px 7px;
   border-radius: 4px;
@@ -2012,7 +2036,7 @@ html.is-ios .ios-hide { display: none; }
 /* "This changed": a brief accent ring on whatever a tap just changed. */
 .s-changed { animation: s-changed 1.2s ease-out; }
 @keyframes s-changed {
-  0%, 35% { box-shadow: 0 0 0 3px var(--accent); }
+  0%, 35% { box-shadow: 0 0 0 3px var(--control); }
   100% { box-shadow: 0 0 0 3px transparent; }
 }
 /* While the theme changes, colours cross-fade instead of flashing. */
@@ -2038,9 +2062,9 @@ html.theme-fading, html.theme-fading * {
   min-height: 44px;
   padding: 0 16px;
   border-radius: 8px;
-  border: 2px solid var(--accent);
+  border: 2px solid var(--control);
   background: transparent;
-  color: var(--accent-text);
+  color: var(--control-text);
   font: inherit;
   font-weight: 800;
   cursor: pointer;
@@ -2094,7 +2118,7 @@ html.theme-fading, html.theme-fading * {
   padding: 4px 8px;
   white-space: nowrap;
 }
-.emoji-tab.active { color: var(--accent-text); border-bottom-color: var(--accent); }
+.emoji-tab.active { color: var(--control-text); border-bottom-color: var(--control); }
 .emoji-grid {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
@@ -2149,7 +2173,7 @@ html.theme-fading, html.theme-fading * {
   cursor: pointer;
   transition: border-color 0.15s, transform 0.15s;
 }
-.color-chip.selected { border-color: var(--accent); transform: scale(1.15); }
+.color-chip.selected { border-color: var(--control); transform: scale(1.15); }
 .color-chip:active { transform: scale(0.9); }
 
 /* Add stream button */
@@ -2167,7 +2191,7 @@ html.theme-fading, html.theme-fading * {
   cursor: pointer;
   text-align: center;
 }
-.stream-add-btn:active { border-color: var(--accent); color: var(--accent); }
+.stream-add-btn:active { border-color: var(--control); color: var(--control); }
 .stream-add-row button:disabled { opacity: 0.45; cursor: not-allowed; }
 .stream-entry .url-error {
   font-size: 12px;
@@ -2193,8 +2217,8 @@ html.theme-fading, html.theme-fading * {
   padding: 10px 14px;
   border: none;
   border-radius: 10px;
-  background: var(--accent);
-  color: var(--on-accent);
+  background: var(--control);
+  color: var(--on-control);
   font-size: 15px;
   font-weight: 700;
   cursor: pointer;
@@ -2209,7 +2233,7 @@ html.theme-fading, html.theme-fading * {
   border-radius: 8px;
   background: rgba(240, 192, 64, 0.1);
   border: 1px solid rgba(240, 192, 64, 0.25);
-  color: var(--accent-text);
+  color: var(--control-text);
   font-size: 12px;
   font-weight: 600;
   line-height: 1.4;
@@ -2275,8 +2299,8 @@ html.theme-fading, html.theme-fading * {
   padding: 8px 14px;
   border-radius: 8px;
   border: none;
-  background: var(--accent);
-  color: var(--on-accent);
+  background: var(--control);
+  color: var(--on-control);
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
@@ -2349,8 +2373,8 @@ html.theme-fading, html.theme-fading * {
   padding: 6px 12px;
   border-radius: 8px;
   border: none;
-  background: var(--accent);
-  color: var(--on-accent);
+  background: var(--control);
+  color: var(--on-control);
   font-size: 14px;
   font-weight: 800;
   cursor: pointer;
@@ -2515,8 +2539,8 @@ html.theme-fading, html.theme-fading * {
 /* Chosen: as a chosen settings chip, plus a tick so it isn't colour alone.
    The empty alt text keeps screen readers to "checked". */
 .sb-mood[aria-checked="true"] {
-  border-color: var(--accent);
-  color: var(--accent-text);
+  border-color: var(--control);
+  color: var(--control-text);
 }
 .sb-mood[aria-checked="true"]::after { content: " \2713" / ""; }
 /* Shown in place of + Add for a station already on this radio. */
@@ -2548,8 +2572,8 @@ html.theme-fading, html.theme-fading * {
   padding: 13px;
   border-radius: 12px;
   border: none;
-  background: var(--accent);
-  color: var(--on-accent);
+  background: var(--control);
+  color: var(--on-control);
   font-size: 15px;
   font-weight: 900;
   cursor: pointer;
@@ -2689,13 +2713,13 @@ html.theme-fading, html.theme-fading * {
   }
   .stream-btn:hover::after { background: rgba(255, 255, 255, 0.04); }
   #simple-stop:hover, #simple-stop:hover + #simple-stop-inset { filter: brightness(1.15); }
-  .adv-btn:hover { color: var(--accent); }
-  .chip:hover:not(.selected) { border-color: var(--accent); color: var(--settings-text); transform: scale(1.05); }
+  .adv-btn:hover { color: var(--control); }
+  .chip:hover:not(.selected) { border-color: var(--control); color: var(--settings-text); transform: scale(1.05); }
   .chip.selected:hover { filter: brightness(1.12); }
   .overlay-btn:hover { filter: brightness(1.12); transform: scale(1.03); }
   #apply-btn:hover { filter: brightness(1.1); transform: scale(1.015); }
-  .device-btn:hover { border-color: var(--accent); color: var(--accent); }
-  #settings-close:hover { color: var(--accent); }
+  .device-btn:hover { border-color: var(--control); color: var(--control); }
+  #settings-close:hover { color: var(--control); }
 }
 
 /* --- FORCE LANDSCAPE (for MDM-locked portrait tablets) --- */
@@ -2766,7 +2790,7 @@ html.theme-fading, html.theme-fading * {
   .tap-flash.flash { animation: none; }
   #settings-panel.animated, #settings-panel.animated.previewing { transition: none; }
   /* The ring still marks what changed, held for a second, without fading. */
-  .s-changed { animation: none; box-shadow: 0 0 0 3px var(--accent); }
+  .s-changed { animation: none; box-shadow: 0 0 0 3px var(--control); }
   html.theme-fading, html.theme-fading * { transition: none !important; }
   /* The outline alone marks Back to settings: no pulse. */
   #preview-back.nudge { animation: none; }
@@ -2800,10 +2824,7 @@ html.theme-fading, html.theme-fading * {
   font-weight: 800;
   cursor: pointer;
 }
-/* The main action wears the overlay button's pair (the logo's blue family in
-   the standard themes), as Resume and the other dialog buttons do. The accent
-   is amber, which filled in reads brown on the light theme. */
-#setup-start { border: 2px solid var(--overlay-btn-bg); background: var(--overlay-btn-bg); color: var(--overlay-btn-text); }
+#setup-start { border: 2px solid var(--control); background: var(--control); color: var(--on-control); }
 #setup-not-now { border: 2px solid var(--header-sub); background: transparent; color: var(--header-text); }
 
 /* The steps: a sheet like the station browser's, in an overlay that scrolls
@@ -2900,7 +2921,7 @@ html.theme-fading, html.theme-fading * {
 .setup-preset-words { display: block; margin-top: 2px; font-size: 14px; color: var(--settings-label); }
 /* Chosen: a thicker blue edge and a tick, so it isn't colour alone. The empty
    alt text keeps screen readers to "checked". */
-.setup-preset[aria-checked="true"] { border-width: 3px; border-color: var(--overlay-btn-bg); }
+.setup-preset[aria-checked="true"] { border-width: 3px; border-color: var(--control); }
 .setup-preset[aria-checked="true"] .setup-preset-name::after { content: " \2713" / ""; }
 
 .setup-row { padding: 4px 0; }
@@ -2921,7 +2942,7 @@ html.theme-fading, html.theme-fading * {
   font-weight: 800;
   cursor: pointer;
 }
-.setup-actions .setup-next { border-color: var(--overlay-btn-bg); background: var(--overlay-btn-bg); color: var(--overlay-btn-text); }
+.setup-actions .setup-next { border-color: var(--control); background: var(--control); color: var(--on-control); }
 
 @media (max-height: 480px) {
   .setup-step { padding: 8px; }
@@ -8031,8 +8052,8 @@ function toggleSbPreview(url, btn) {
   preview.play().catch(function() {});
   btn.innerHTML = '&#9724;';
   btn.setAttribute('aria-label', btn.getAttribute('aria-label').replace('Preview', 'Stop preview of'));
-  btn.style.background = 'var(--accent)';
-  btn.style.color = 'var(--on-accent)';
+  btn.style.background = 'var(--control)';
+  btn.style.color = 'var(--on-control)';
   // Only this preview may end itself: the one stopSbPreview() just discarded
   // still fires a late 'error' (clearing its src does that), and must not stop
   // the preview that replaced it.
