@@ -63,8 +63,8 @@
     width: min(360px, 90vh);
     max-height: 80vw;
   }
-  html.force-landscape-cw .emoji-picker-grid,
-  html.force-landscape-ccw .emoji-picker-grid {
+  html.force-landscape-cw .emoji-grid,
+  html.force-landscape-ccw .emoji-grid {
     max-height: 50vw;
   }
   html.force-landscape-cw .stream-browser,
@@ -72,8 +72,8 @@
     width: min(420px, 94vh);
     max-height: 85vw;
   }
-  html.force-landscape-cw .stream-browser .stream-results,
-  html.force-landscape-ccw .stream-browser .stream-results {
+  html.force-landscape-cw .stream-browser-results,
+  html.force-landscape-ccw .stream-browser-results {
     max-height: 55vw;
   }
 }
