@@ -1,8 +1,7 @@
 #!/usr/bin/env node
 /**
  * Checks the hosted app at radio.marshworks.dev serves what a listener needs:
- * the page compressed, with its CSP, no script the host added, and without the
- * moved mark (that build is only for the old address, marsh.city/radio), a service worker whose cache name carries
+ * the page compressed, with its CSP and no script the host added, a service worker whose cache name carries
  * the page's version (a half-finished deploy shows as a mismatch), the
  * manifest, the feedback, licenses and privacy pages and the icon. Read-only GETs, cache-busted.
  * Run daily by .github/workflows/live.yml, and after a deploy with
@@ -49,9 +48,6 @@ export async function checkLive(base = BASE, { fetch = globalThis.fetch, expectV
     const encoding = page.resp.headers.get('content-encoding') || '';
     if (!/^(gzip|br|zstd)$/.test(encoding)) fail(`app page: not compressed (content-encoding ${encoding || 'missing'})`);
     if (!page.body.includes('http-equiv="Content-Security-Policy"')) fail('app page: no CSP meta tag');
-    // The head only: the app's own script names the tag too (hosted-build.mjs isMarkedMoved).
-    const head = page.body.slice(0, Math.max(0, page.body.indexOf('</head>')));
-    if (/<meta name="radiogrid-moved"/.test(head)) fail('app page: this is the moved build for marsh.city/radio, not a radio');
     // The app ships one inline script and no other. A <script src> means the
     // host injected one (Netlify's free-tier badge did: /.netlify/scripts/hud).
     const injected = page.body.match(/<script\b[^>]*\bsrc=["']?([^"' >]+)/i);

@@ -13,8 +13,8 @@
  *  3. npm test.
  *  4. Build the default profile and gather the hosted files (hosted-build.mjs).
  *  5. The build's own addresses are radio.marshworks.dev: the feedback QR,
- *     the address printed beside it, and no moved screen. A build made for
- *     marsh.city/radio can't land here.
+ *     and the address printed beside it. A build made for marsh.city/radio
+ *     can't land here.
  *  6. Zip the files and upload them as one deploy through Netlify's API, then
  *     wait until Netlify says it's live.
  *
@@ -27,7 +27,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'nod
 import { join, dirname } from 'node:path'
 import { tmpdir } from 'node:os'
 import { fileURLToPath } from 'node:url'
-import { hostedFiles, isMarkedMoved, SHIPPED_INPUTS, FEEDBACK_PAGE, LICENSES_PAGE, PRIVACY_PAGE, ASSETLINKS_PATH } from './hosted-build.mjs'
+import { hostedFiles, SHIPPED_INPUTS, FEEDBACK_PAGE, LICENSES_PAGE, PRIVACY_PAGE, ASSETLINKS_PATH } from './hosted-build.mjs'
 import { feedbackQrSvg, FEEDBACK_URL } from './make-feedback-qr.mjs'
 
 export const HOST = 'radio.marshworks.dev'
@@ -51,7 +51,6 @@ export function addressProblems(files) {
   else if (!html.includes(feedbackQrSvg())) problems.push(`the feedback QR in the build doesn't open ${FEEDBACK_URL}. Run node make-feedback-qr.mjs.`)
   const printed = html.match(/id="feedback-page-address">([^<]*(?:<wbr>[^<]*)*)</)?.[1]?.replaceAll('<wbr>', '')
   if (printed && printed !== `${HOST}/feedback`) problems.push(`settings prints the feedback address as ${printed}, not ${HOST}/feedback.`)
-  if (isMarkedMoved(html)) problems.push('this is the moved build made for marsh.city/radio, which must never be served here.')
   if (!byName.has(FEEDBACK_PAGE)) problems.push(`the build has no ${FEEDBACK_PAGE}, so the QR would open a missing page.`)
   if (!byName.has(LICENSES_PAGE)) problems.push(`the build has no ${LICENSES_PAGE}, so the address in settings would open a missing page.`)
   if (!byName.has(PRIVACY_PAGE)) problems.push(`the build has no ${PRIVACY_PAGE}, so the store listings' privacy policy link would open a missing page.`)

@@ -125,8 +125,6 @@ function reloadActive() {
     A station paused from outside (a call, the lock screen, a blocked
     autoplay) or reconnecting plays again now. */
 function playStream(id) {
-  if (movedTo()) return; // the old address's last build is no longer a radio (24-moved.js)
-
   if (playing === id) {
     doHaptic(id);
     if (paused || streamFault) {
