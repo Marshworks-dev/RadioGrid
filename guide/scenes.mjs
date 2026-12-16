@@ -2,7 +2,8 @@
  * Guide scenes — the steps behind every screenshot in guide/guide.md.
  *
  * Each scene starts from a fresh app (default profile, empty storage plus any
- * `seed`), replays `steps` the way a person would, then outlines `highlight`
+ * `seed`), already set up unless `firstRun: true` (then the "Set up this
+ * radio" bar shows, as on a new radio), replays `steps` the way a person would, then outlines `highlight`
  * and takes `shots/<id>.webp`. The same data drives two runners:
  *   - tests/guide.test.mjs replays every scene in jsdom on each `npm test`, so
  *     a UI change that breaks a step the guide describes fails the build;
@@ -24,6 +25,20 @@ export const SCENES = [
     title: 'The main screen',
     steps: [],
     highlight: '#settings-btn',
+  },
+  {
+    id: 'first-run',
+    title: 'A new radio, ready to set up',
+    firstRun: true,
+    steps: [],
+    highlight: '#setup-bar',
+  },
+  {
+    id: 'setup-stations',
+    title: 'Setup, step 1: Stations',
+    firstRun: true,
+    steps: [{ click: '#setup-start' }, { click: '#setup-shelves .sb-shelf[data-shelf="jazz"]' }],
+    highlight: '#setup-on-radio',
   },
   {
     id: 'settings-open',

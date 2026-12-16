@@ -81,13 +81,14 @@ function renderButtons() {
   var headerEl = document.getElementById('header');
   var simpleStop = document.getElementById('simple-stop');
   var advTrans = document.getElementById('adv-transport');
+  var setupBar = document.getElementById('setup-bar'); // the first-run offer, 0 high when hidden
   var appH = appEl.clientHeight;
   var transportH = (advTrans && advTrans.classList.contains('visible'))
     ? advTrans.offsetHeight
     : simpleStop.offsetHeight + document.getElementById('simple-stop-inset').offsetHeight;
   // Height left for the buttons under the header as it is right now.
   function measureAvailH() {
-    var h = appH - headerEl.offsetHeight - transportH;
+    var h = appH - headerEl.offsetHeight - (setupBar.hidden ? 0 : setupBar.offsetHeight) - transportH;
     return h < 100 ? window.innerHeight - 150 : h; // absolute fallback
   }
   // Measure under the full header. The last layout may have left it compact

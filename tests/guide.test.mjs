@@ -44,7 +44,7 @@ function findShown(w, scene, selector) {
     capture plays silence for the same step), and lets time pass after each step. */
 async function replay(scene, { playable = false } = {}) {
   const seed = scene.seed || {};
-  const w = loadApp({ profile: 'default', seed });
+  const w = loadApp({ profile: 'default', seed, firstRun: !!scene.firstRun });
   // The harness reloads a seeded config but doesn't redraw from it; boot does.
   if (seed.rgxl_cfg) { w.updateMode(); w.applyTheme(); }
   let clock = null;

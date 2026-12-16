@@ -42,14 +42,28 @@ const FILES = {
   '/icon-512.png': ['icon-512.png', 'image/png'],
 };
 
+/** The first-run setup screens, by the names the walks give them. Every one
+    is stepped through by walkEverything() and looked at by the rendered
+    contrast check; tests/setup.test.mjs holds this list to the page. */
+export const SETUP_SCREENS = {
+  'setup bar': '#setup-bar',
+  'setup: stations': '#setup-stations',
+  'setup: look': '#setup-look',
+  'setup: lock': '#setup-lock',
+};
+
 /** Launch Chromium with the app routed in. Returns the page, every request
     it made (all frames, beacons included) and a close(). `initScript` runs
-    in every page before the app's own script, on every load. */
-export async function openApp({ reducedMotion = 'no-preference', viewport = { width: 1024, height: 900 }, serviceWorkers = 'block', initScript } = {}) {
+    in every page before the app's own script, on every load. The app opens
+    as a radio already set up, without the first-run setup bar, unless
+    `firstRun` is true. */
+export async function openApp({ reducedMotion = 'no-preference', viewport = { width: 1024, height: 900 }, serviceWorkers = 'block', initScript, firstRun = false } = {}) {
   const browser = await chromium.launch();
   // serviceWorkers 'allow' lets sw.js install and run; Chromium routes its
   // fetches through context.route too, so they're recorded with sw: true.
   const context = await browser.newContext({ viewport, reducedMotion, serviceWorkers });
+  // Only when unset, so a walk that finishes setup keeps what it saved across reloads.
+  if (!firstRun) await context.addInitScript(() => { if (localStorage.getItem('rgxl_setup') === null) localStorage.setItem('rgxl_setup', 'done'); });
   if (initScript) await context.addInitScript(initScript);
   const requests = [];
   context.on('request', (req) => {
@@ -106,10 +120,43 @@ const tap = (page, selector) => page.locator(selector).first().evaluate((el) => 
  * Every surface the app has, in the order a setter-up and a listener would
  * meet them. `step(name)` runs after each, for a check to look around.
  * Shared by the egress and motion checks so neither can skip a screen the
- * other visits. A new screen goes here.
+ * other visits. A new screen goes here. Open the app with `firstRun: true`:
+ * the walk starts with first-run setup.
  */
 export async function walkEverything(page, context, step) {
   await step('first load');
+
+  // First-run setup: the bar, then each step by name. A shelf station is
+  // previewed and added, a look is shown and skipped (so the radio keeps its
+  // saved look), and Lock is skipped, which finishes setup.
+  const visited = new Set();
+  const setupStep = async (name) => {
+    if (!await page.locator(SETUP_SCREENS[name]).isVisible()) throw new Error(`walkEverything: "${name}" (${SETUP_SCREENS[name]}) isn't showing; open the app with firstRun: true`);
+    visited.add(name);
+    await step(name);
+  };
+  await setupStep('setup bar');
+  await tap(page, '#setup-start');
+  await page.waitForSelector('#setup-stations.visible');
+  await setupStep('setup: stations');
+  await tap(page, '#setup-shelves .sb-shelf');
+  await tap(page, '#setup-shelves .sb-result-play');
+  await page.waitForTimeout(300);
+  await step('setup: a shelf, a station preview playing');
+  await tap(page, '#setup-shelves .sb-result-add');
+  await tap(page, '#setup-stations .setup-next');
+  await page.waitForSelector('#setup-look.visible');
+  await setupStep('setup: look');
+  await tap(page, '#setup-presets .setup-preset[data-preset="Low Vision"]');
+  await step('setup: a look shown');
+  await tap(page, '#setup-look .setup-skip');
+  await page.waitForSelector('#setup-lock.visible');
+  await setupStep('setup: lock');
+  await tap(page, '#setup-lock .setup-skip');
+  await page.waitForSelector('#setup-bar', { state: 'hidden' });
+  await step('setup finished');
+  const missed = Object.keys(SETUP_SCREENS).filter((name) => !visited.has(name));
+  if (missed.length) throw new Error(`walkEverything skipped setup screens: ${missed.join(', ')}`);
 
   // A PIN on the device, so the Settings button opens the PIN pad: a wrong PIN, then the right one.
   await page.evaluate(() => localStorage.setItem('rgxl_pin', '1234'));

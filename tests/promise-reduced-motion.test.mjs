@@ -126,7 +126,7 @@ async function shortTransitionsDone(page) {
 }
 
 test('with Reduce Motion on, nothing moves on any screen', async () => {
-  const { page, context, close } = await openApp({ reducedMotion: 'reduce', initScript: RECORD_SCRIPT_ANIMATIONS });
+  const { page, context, close } = await openApp({ reducedMotion: 'reduce', initScript: RECORD_SCRIPT_ANIMATIONS, firstRun: true });
   const seen = [];
   try {
     await walkEverything(page, context, async (step) => {

@@ -47,7 +47,7 @@ test('the hosted CSP allows exactly: own origin, Radio Browser for searches, mar
 const RB_PATHS = [/^\/json\/servers$/, /^\/json\/stations\/search$/, /^\/json\/countries$/, /^\/json\/states\/[^/]+\/?$/];
 
 test('walking the whole app, every request goes only where the promise allows', async () => {
-  const { page, context, requests, close } = await openApp({ serviceWorkers: 'allow' });
+  const { page, context, requests, close } = await openApp({ serviceWorkers: 'allow', firstRun: true });
   try {
     // Every stream address the radio held at any point, read before and after
     // the walk: a media request must be one of these exactly, so nothing rides

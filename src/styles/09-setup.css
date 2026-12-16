@@ -1,0 +1,153 @@
+/* --- FIRST-RUN SETUP --- */
+
+/* The offer: a bar between the header and the stations, never over them.
+   renderButtons() takes its height out of the room the stations get. */
+#setup-bar {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 8px 12px;
+  margin: 0 env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px);
+  background: var(--header-bg);
+  color: var(--header-text);
+  border-bottom: 1px solid var(--status-border);
+}
+#setup-bar[hidden] { display: none; }
+#setup-bar-text { flex: 1 1 auto; font-size: 17px; font-weight: 800; }
+.setup-bar-actions { display: flex; gap: 8px; }
+#setup-bar button {
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+}
+#setup-start { border: 2px solid var(--accent); background: var(--accent); color: var(--on-accent); }
+#setup-not-now { border: 2px solid var(--header-sub); background: transparent; color: var(--header-text); }
+
+/* The steps: a sheet like the station browser's, in an overlay that scrolls
+   as a whole when the sheet is taller than the screen. The sheet's auto
+   margin centres it when it fits; centring by the overlay would cut off its
+   top when it doesn't. */
+.setup-step { justify-content: flex-start; padding: 16px; gap: 0; }
+.setup-sheet {
+  margin: auto 0;
+  width: min(560px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 14px;
+  border: 1px solid var(--settings-border);
+  background: var(--settings-bg);
+  color: var(--settings-text);
+  text-align: left;
+}
+/* Look shows the radio itself above the sheet: no veil, no blur. */
+#setup-look { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+#setup-look .setup-sheet { margin: auto 0 0; }
+
+.setup-title {
+  display: flex;
+  flex-direction: column;
+  font-size: 24px;
+  font-weight: 900;
+  line-height: 1.15;
+  color: var(--settings-text);
+}
+.setup-title:focus { outline: none; } /* focused by script only, never by Tab */
+/* Read after the name ("Stations, Step 1 of 3"), shown above it. */
+.setup-count { order: -1; font-size: 14px; font-weight: 700; color: var(--settings-label); }
+.setup-intro { font-size: 15px; line-height: 1.4; color: var(--settings-label); }
+.setup-heading-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.setup-heading { font-size: 15px; font-weight: 800; color: var(--settings-text); }
+.setup-heading:focus { outline: none; }
+.setup-station-count { font-size: 14px; font-weight: 700; color: var(--settings-label); }
+.setup-sheet .s-hint { margin-top: 0; }
+
+/* The stations on the radio, each with Take off. */
+.setup-on-radio { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.setup-on-radio li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 6px 6px 10px;
+  border: 1px solid var(--settings-border);
+  border-radius: 10px;
+}
+.setup-station-icon { font-size: 22px; line-height: 1; }
+.setup-station-name { flex: 1; min-width: 0; font-size: 15px; font-weight: 700; overflow-wrap: anywhere; }
+.setup-take-off {
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 2px solid var(--settings-border);
+  background: var(--settings-input-bg);
+  color: var(--settings-text);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.setup-take-off:disabled { opacity: 0.45; cursor: not-allowed; }
+.setup-note {
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--settings-border);
+  color: var(--settings-text);
+  font-size: 14px;
+  font-weight: 700;
+}
+.setup-note[hidden] { display: none; }
+
+/* The three looks, each with what it does. */
+.setup-presets { display: grid; gap: 8px; }
+.setup-preset {
+  display: block;
+  min-height: 56px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 2px solid var(--settings-border);
+  background: var(--settings-bg);
+  color: var(--settings-text);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.setup-preset-name { display: block; font-size: 17px; font-weight: 800; }
+.setup-preset-words { display: block; margin-top: 2px; font-size: 14px; color: var(--settings-label); }
+/* Chosen: an accent edge and a tick, so it isn't colour alone. The empty
+   alt text keeps screen readers to "checked". */
+.setup-preset[aria-checked="true"] { border-width: 3px; border-color: var(--accent); }
+.setup-preset[aria-checked="true"] .setup-preset-name::after { content: " \2713" / ""; }
+
+.setup-row { padding: 4px 0; }
+.setup-status { color: var(--danger); font-size: 14px; font-weight: 700; line-height: 1.4; }
+.setup-status[hidden] { display: none; }
+
+.setup-actions { display: flex; gap: 8px; margin-top: 4px; }
+.setup-actions button {
+  flex: 1;
+  min-height: 48px;
+  padding: 10px;
+  border-radius: 10px;
+  border: 2px solid var(--settings-border);
+  background: var(--settings-bg);
+  color: var(--settings-text);
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.setup-actions .setup-next { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+
+@media (max-height: 480px) {
+  .setup-step { padding: 8px; }
+  .setup-sheet { gap: 8px; padding: 12px; }
+  .setup-title { font-size: 20px; }
+}

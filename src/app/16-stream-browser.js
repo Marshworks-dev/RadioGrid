@@ -831,6 +831,7 @@ document.addEventListener('DOMContentLoaded', function() {
     while (el && el !== document.body) {
       // Allow scroll inside settings sidebar and overlay scroll containers
       if (el.id === 'settings-panel' || el.classList.contains('stream-browser-results') || el.classList.contains('stream-browser') ||
+          el.classList.contains('setup-step') ||
           el.classList.contains('emoji-grid') || el.classList.contains('emoji-picker-tabs')) {
         return;
       }
