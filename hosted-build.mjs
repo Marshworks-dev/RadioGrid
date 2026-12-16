@@ -1,9 +1,7 @@
 /**
  * What a hosted copy gets on top of the default build, and the full list of
  * files a hosted copy serves. Used by deploy-radio-to-netlify.mjs
- * (radio.marshworks.dev); the moved build is what radios that opened the old
- * address (marsh.city/radio) still hold in their service-worker cache, kept
- * here so tests cover it. Dev tooling only, never shipped.
+ * (radio.marshworks.dev). Dev tooling only, never shipped.
  *
  * - A Content-Security-Policy <meta>. GitHub Pages can't send response
  *   headers, so without it the hosted PWA had none (only the Docker server
@@ -36,12 +34,11 @@ export const PRIVACY_PAGE = 'privacy/index.html'
 
 // The Android app's Digital Asset Links statement. Chrome opens the app with
 // no URL bar only when the site vouches for the app's signing key here.
-// Served at /.well-known/ by the radio.marshworks.dev copy only: the moved
-// build at marsh.city/radio is no app's home.
+// Served at /.well-known/.
 export const ASSETLINKS = 'twa/assetlinks.json'
 export const ASSETLINKS_PATH = '.well-known/assetlinks.json'
 
-// robots.txt and sitemap.xml, served at the root of radio.marshworks.dev only,
+// robots.txt and sitemap.xml, served at the root of radio.marshworks.dev,
 // so search engines find the radio's home. web/ holds them as served.
 export const SEARCH_FILES = ['robots.txt', 'sitemap.xml']
 
@@ -54,22 +51,22 @@ export const SHIPPED_INPUTS = ['RadioGridXL.html', 'src', 'build.mjs', 'profiles
  * Every file a hosted copy serves, as [{ name, data }] with names relative to
  * the copy's root: the built default profile (dist/RadioGridXL.html, which
  * the caller builds first) as index.html with the CSP, the shell files, the
- * feedback, licenses and privacy pages, the Android app's assetlinks.json and robots.txt + sitemap.xml (not in the moved build),
- * then sw.js stamped with a hash of the shell. `moved` marks
- * the HTML as the old address's last build (markMoved). The feedback,
- * licenses and privacy pages aren't in the hash: sw.js never caches them.
+ * feedback, licenses and privacy pages, the Android app's assetlinks.json and
+ * robots.txt + sitemap.xml, then sw.js stamped with a hash of the shell. The
+ * feedback, licenses and privacy pages aren't in the hash: sw.js never caches
+ * them.
  */
-export async function hostedFiles(repo, { moved = false } = {}) {
+export async function hostedFiles(repo) {
   const built = injectCsp(await readFile(join(repo, 'dist', 'RadioGridXL.html'), 'utf8'))
-  const shell = [{ name: 'index.html', data: moved ? markMoved(built) : built }]
+  const shell = [{ name: 'index.html', data: built }]
   for (const name of SHELL_FILES) shell.push({ name, data: await readFile(join(repo, name)) })
   const feedback = { name: FEEDBACK_PAGE, data: await readFile(join(repo, FEEDBACK_PAGE)) }
   const licenses = { name: LICENSES_PAGE, data: await readFile(join(repo, LICENSES_PAGE)) }
   const privacy = { name: PRIVACY_PAGE, data: await readFile(join(repo, PRIVACY_PAGE)) }
   const sw = { name: 'sw.js', data: stampCacheVersion(await readFile(join(repo, 'sw.js'), 'utf8'), shell) }
-  const appLinks = moved ? [] : [{ name: ASSETLINKS_PATH, data: await readFile(join(repo, ASSETLINKS)) }]
+  const appLinks = [{ name: ASSETLINKS_PATH, data: await readFile(join(repo, ASSETLINKS)) }]
   const search = []
-  if (!moved) for (const name of SEARCH_FILES) search.push({ name, data: await readFile(join(repo, 'web', name)) })
+  for (const name of SEARCH_FILES) search.push({ name, data: await readFile(join(repo, 'web', name)) })
   return [...shell, feedback, licenses, privacy, ...appLinks, ...search, sw]
 }
 
@@ -90,25 +87,6 @@ export const HOSTED_CSP = [
 ].join('; ')
 
 const CHARSET = '<meta charset="UTF-8">'
-
-// Where the radio lives now. The last build at marsh.city/radio says so.
-export const MOVED_TO = 'radio.marshworks.dev'
-export const MOVED_META = `<meta name="radiogrid-moved" content="${MOVED_TO}">`
-
-/** Whether the page's <head> holds the moved mark. Only the head: the app's
-    own script names the tag too, to look for it. */
-export function isMarkedMoved(html) {
-  const end = html.indexOf('</head>')
-  return /<meta name="radiogrid-moved"/.test(end < 0 ? html : html.slice(0, end))
-}
-
-/** The HTML marked as the moved build for the old address: the app then shows
-    where the radio went instead of its stations (src/app/24-moved.js). */
-export function markMoved(html) {
-  if (!html.includes(CHARSET)) throw new Error(`hosted build: ${CHARSET} not found, so the moved mark has nowhere to go`)
-  if (isMarkedMoved(html)) throw new Error('hosted build: the HTML is already marked moved')
-  return html.replace(CHARSET, () => `${CHARSET}\n${MOVED_META}`)
-}
 
 /** The HTML with the CSP meta tag placed right after the charset, ahead of
     every style and script (a meta CSP only covers what follows it). */

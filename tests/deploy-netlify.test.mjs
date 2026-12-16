@@ -46,11 +46,6 @@ test('a build that prints the old feedback address is refused — unhappy path',
   assert.match(addressProblems(old).join('\n'), /prints the feedback address as marsh\.city\/radio\/feedback/);
 });
 
-test('the moved build made for marsh.city/radio is refused — unhappy path', async () => {
-  const moved = withHtml(await defaultBuild(), (html) => html.replace('<meta charset="UTF-8">', '<meta charset="UTF-8">\n<meta name="radiogrid-moved" content="radio.marshworks.dev">'));
-  assert.match(addressProblems(moved).join('\n'), /moved build/);
-});
-
 test('a build without the feedback page, or without index.html, is refused — unhappy path', async () => {
   const files = await defaultBuild();
   assert.match(addressProblems(files.filter((f) => f.name !== 'feedback/index.html')).join('\n'), /no feedback\/index\.html/);
@@ -185,9 +180,4 @@ test(`robots.txt and sitemap.xml ship at the root of ${HOST}, and name only its 
     const file = url.pathname === '/' ? 'index.html' : `${url.pathname.slice(1)}index.html`;
     assert.ok(get(file), `${loc} is a page this deploy ships (${file})`);
   }
-});
-
-test('the moved build carries no robots.txt or sitemap.xml — unhappy path', async () => {
-  const moved = await defaultBuild({ moved: true });
-  assert.deepEqual(moved.filter((f) => ['robots.txt', 'sitemap.xml'].includes(f.name)), []);
 });

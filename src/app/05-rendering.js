@@ -67,8 +67,6 @@ const PLAYING_MARK_SVG = '<svg class="playing-mark" width="1em" height="1em" vie
   '<path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
 
 function renderButtons() {
-  // The old address's last build shows where the radio went instead (24-moved.js).
-  if (movedTo()) { renderMoved(movedTo()); return; }
   const themeKey = resolveTheme().endsWith('light') ? 'light' : 'dark';
   // A station with no address can't play, so the listener never sees it.
   // Settings shows it (its preview is how a new one gets set up), and Apply

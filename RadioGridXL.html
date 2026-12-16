@@ -1627,7 +1627,6 @@ html.is-desktop .overlay-body { font-size: 20px; }
 
 /* -- Groups: Stations, Look, Sound and controls, Setup -- */
 .s-group { display: flex; flex-direction: column; gap: 10px; margin-bottom: 30px; }
-.s-group[hidden] { display: none; } /* display:flex above would beat the hidden attribute (the moved card) */
 .s-group-head { display: flex; align-items: baseline; gap: 8px; }
 .s-group-title { margin: 0; flex: 1; font-size: 20px; font-weight: 800; color: var(--settings-text); }
 .s-group-count { font-size: 13px; font-weight: 700; color: var(--settings-label); }
@@ -1903,30 +1902,6 @@ html.is-ios .ios-hide { display: none; }
   min-width: 34px;
   text-align: right;
 }
-
-
-/* Moved: the last build at marsh.city/radio (24-moved.js). The screen takes
-   the stations' place, with no Stop bar since nothing can play there. */
-html.is-moved #simple-stop,
-html.is-moved #simple-stop-inset,
-html.is-moved #adv-transport,
-html.is-moved .sb-result-play { display: none !important; } /* previews: nothing plays here */
-#moved-screen {
-  margin: auto;
-  max-width: 32em;
-  padding: 24px;
-  font-size: 24px;
-  font-weight: 700;
-  line-height: 1.4;
-  text-align: center;
-  color: var(--header-text);
-  overflow-wrap: anywhere;
-}
-#moved-screen span { display: block; }
-#moved-screen span + span { margin-top: 0.6em; font-size: 20px; font-weight: 600; }
-.moved-card-lead { margin: 0 0 10px; color: var(--settings-text); font-size: 16px; line-height: 1.45; }
-.moved-steps { margin: 0 0 14px; padding-left: 1.4em; color: var(--settings-text); font-size: 16px; line-height: 1.5; }
-.moved-steps li + li { margin-top: 4px; }
 /* -- Stream editor -- */
 /* One row per station; its fields fold out under it. */
 .stream-entry { position: relative; border-bottom: 1px solid var(--settings-border); }
@@ -2766,8 +2741,8 @@ html.theme-fading, html.theme-fading * {
     width: min(360px, 90vh);
     max-height: 80vw;
   }
-  html.force-landscape-cw .emoji-picker-grid,
-  html.force-landscape-ccw .emoji-picker-grid {
+  html.force-landscape-cw .emoji-grid,
+  html.force-landscape-ccw .emoji-grid {
     max-height: 50vw;
   }
   html.force-landscape-cw .stream-browser,
@@ -2775,8 +2750,8 @@ html.theme-fading, html.theme-fading * {
     width: min(420px, 94vh);
     max-height: 85vw;
   }
-  html.force-landscape-cw .stream-browser .stream-results,
-  html.force-landscape-ccw .stream-browser .stream-results {
+  html.force-landscape-cw .stream-browser-results,
+  html.force-landscape-ccw .stream-browser-results {
     max-height: 55vw;
   }
 }
@@ -2956,23 +2931,6 @@ html.theme-fading, html.theme-fading * {
     </div>
 
     <div id="settings-body">
-
-    <!-- ===== Moved: the last build at marsh.city/radio only (24-moved.js).
-         The address is plain text, never a link (tests/promise-stays-radio.test.mjs). ===== -->
-    <section class="s-group" id="moved-card" hidden>
-      <h2 class="s-group-title" id="g-moved">This radio has moved</h2>
-      <div class="s-card s-section moved-card-body">
-        <p class="moved-card-lead">Its new address is <strong id="moved-card-address"></strong>. Nothing saved here moves across by itself. To bring the stations and settings along:</p>
-        <ol class="moved-steps">
-          <li>Tap Export Backup, here.</li>
-          <li id="moved-card-open"></li>
-          <li>In settings there, tap Import Backup and pick the file.</li>
-          <li>Add the new one to the home screen.</li>
-          <li>Remove this one from the home screen.</li>
-        </ol>
-        <button class="device-btn" onclick="exportConfig()" aria-label="Export Backup">&#128190; Export Backup</button>
-      </div>
-    </section>
 
     <!-- ===== Stations ===== -->
     <section class="s-group">
@@ -3561,7 +3519,6 @@ function init() {
   document.getElementById('backup-section').hidden = !backupAvailable();
   showFeedbackCard();
   showHapticsAvailability();
-  if (movedTo()) showMovedCard(movedTo());
 
   // The Device buttons need the APK's bridge (see openDeviceSettings). A
   // phone or tablet browser gets a pointer to its Settings app instead, and
@@ -3640,8 +3597,6 @@ function maybeAutoResume() {
     // Checked first so the flag is always used up. An update reload runs only
     // while nothing plays, so it forgets the station too (see APP UPDATES).
     if (isUpdateReload()) { forgetLastStation(); return null; }
-    // The moved build at the old address never plays (24-moved.js).
-    if (movedTo()) return null;
     // Resume is off, so nothing plays now: forget the station too, or turning
     // Resume on later would restart it at a launch it wasn't playing before.
     if (cfg.resume !== 'on') { forgetLastStation(); return null; }
@@ -4166,8 +4121,6 @@ const PLAYING_MARK_SVG = '<svg class="playing-mark" width="1em" height="1em" vie
   '<path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
 
 function renderButtons() {
-  // The old address's last build shows where the radio went instead (24-moved.js).
-  if (movedTo()) { renderMoved(movedTo()); return; }
   const themeKey = resolveTheme().endsWith('light') ? 'light' : 'dark';
   // A station with no address can't play, so the listener never sees it.
   // Settings shows it (its preview is how a new one gets set up), and Apply
@@ -4785,8 +4738,6 @@ function reloadActive() {
     A station paused from outside (a call, the lock screen, a blocked
     autoplay) or reconnecting plays again now. */
 function playStream(id) {
-  if (movedTo()) return; // the old address's last build is no longer a radio (24-moved.js)
-
   if (playing === id) {
     doHaptic(id);
     if (paused || streamFault) {
@@ -7810,7 +7761,6 @@ function syncBrowserCap() {
 
 function toggleSbPreview(url, btn) {
   if (typeof url !== 'string' || !url || !isValidStreamUrl(url)) return;
-  if (movedTo()) return; // nothing plays at the old address (24-moved.js)
   if (sbPreviewAudio && sbPreviewAudio.src === url) {
     stopSbPreview();
     return;
@@ -9058,50 +9008,6 @@ init();
   });
 })();
 
-/* ================================================================
-   MOVED (the last build at marsh.city/radio only)
-   That build carries a radiogrid-moved meta tag naming the new host, which
-   the marsh.city sync injects (hosted-build.mjs markMoved) and no other build has (the Netlify
-   deploy refuses a build with it). There the radio stops being a radio: the
-   grid gives way to one line saying where it went, nothing plays, and
-   settings opens with the steps to move it, Export Backup included, so
-   nothing saved is lost. Saved keys are never touched.
-   A station already playing when this build arrives is never cut off: the
-   silent update only reloads while nothing plays (APP UPDATES).
-   Function declarations only: init() runs before this file's top level.
-   ================================================================ */
-
-/** The new address when this is the moved build served over http(s), else ''.
-    file:// (the APK) and the iOS shell never count, whatever the page holds. */
-function movedTo() {
-  if (!/^https?:$/.test(location.protocol)) return '';
-  var meta = document.querySelector('meta[name="radiogrid-moved"]');
-  var host = meta ? (meta.getAttribute('content') || '') : '';
-  return /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(host) ? host : '';
-}
-
-/** The moved screen in place of the stations. Plain text: not a link, not a
-    live region, and nothing takes focus, so it's read once in swipe order. */
-function renderMoved(host) {
-  document.documentElement.classList.add('is-moved');
-  var main = document.getElementById('buttons');
-  main.setAttribute('aria-label', 'This radio has moved');
-  var line = document.createElement('p');
-  line.id = 'moved-screen';
-  var where = document.createElement('span');
-  where.textContent = 'This radio has moved to ' + host + '.';
-  var ask = document.createElement('span');
-  ask.textContent = ' Please ask the person who set it up to change it.';
-  line.append(where, ask);
-  main.replaceChildren(line);
-}
-
-/** The card at the top of settings: the new address and the steps. */
-function showMovedCard(host) {
-  document.getElementById('moved-card').hidden = false;
-  document.getElementById('moved-card-address').textContent = host;
-  document.getElementById('moved-card-open').textContent = 'On this device, open ' + host + ' in the web browser.';
-}
 </script>
 </body>
 </html>

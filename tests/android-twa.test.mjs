@@ -112,13 +112,11 @@ async function build(opts) {
   }
 }
 
-test('radio.marshworks.dev serves assetlinks.json at /.well-known/; the moved build at marsh.city/radio doesn\'t', async () => {
+test('radio.marshworks.dev serves assetlinks.json at /.well-known/', async () => {
   const hosted = await build();
   const served = hosted.find((f) => f.name === ASSETLINKS_PATH);
   assert.ok(served, 'the Netlify build carries it');
   assert.equal(String(served.data), links);
-  const moved = await build({ moved: true });
-  assert.ok(!moved.some((f) => f.name === ASSETLINKS_PATH), 'marsh.city/radio is no app\'s home');
 });
 
 // ── build-android.mjs ──────────────────────────────────────────────────────
