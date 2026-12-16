@@ -153,6 +153,8 @@ try {
         ? route.fulfill({ body: html, contentType: 'text/html; charset=utf-8' })
         : route.abort());
     const page = await context.newPage();
+    // A radio already set up, so the first-run bar shows only where a scene asks for it.
+    if (!scene.firstRun) await page.addInitScript(() => localStorage.setItem('rgxl_setup', 'done'));
     if (scene.seed) {
       await page.addInitScript((seed) => {
         for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, v);
@@ -184,6 +186,7 @@ try {
       return route.abort();
     });
     const page = await context.newPage();
+    if (!shot.firstRun) await page.addInitScript(() => localStorage.setItem('rgxl_setup', 'done'));
     await page.addInitScript((seed) => {
       for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, v);
     }, shot.seed || {});
