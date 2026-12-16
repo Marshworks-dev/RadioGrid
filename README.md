@@ -5,6 +5,7 @@ A radio for people who can't run a normal app: someone sets it up once, and the 
 ## Features
 
 - **Up to 8 configurable streams** with custom labels, descriptions, emoji icons, and color themes
+- **First-time setup** — a new radio shows a "Set up this radio" bar above the stations (which still play under it). Set up walks through three short steps, each with Back, Skip and Next: pick stations from the starter shelves, pick a look (Standard, Low Vision, Simplest) shown on the radio as you choose, and lock it down (hide the Settings button after practising the five taps, or set a PIN). Next saves each step; Not now hides the bar for good. Settings → Setup → Run setup again goes through it later. Hosted and iOS app builds of the generic radio only
 - **Tiles play, Stop stops** — a station button only ever plays its station, and the bar at the bottom only ever stops it. A second tap on the playing station leaves it playing and lights up Stop for a moment, so a shaky or repeated tap never silences the radio. A station cut off by a call reads "Tap to play"; recordings carry on from where they stopped while the app is open. Live radio has no pause (it can't really pause), so Pause shows only for recordings, in Advanced mode.
 - **8 stream colors** (blue, green, purple, teal, red, amber, slate, rose), per stream
 - **Themes** — dark / light / auto (follows the OS, including its increase-contrast setting, which turns any Auto theme High Contrast), a quiet greyscale MonoRadio (dark / light / auto), and High Contrast (dark / light / auto): black, white and yellow, text at 7:1 (WCAG AAA), a playing station filled solid yellow; and Night, for a radio by the bed: black and dim amber with no blue, text just over AA
@@ -146,4 +147,4 @@ Issues are welcome: bugs, stations that stopped working, anything confusing. Cod
 
 ## Version
 
-v7.27.0
+v7.28.0
