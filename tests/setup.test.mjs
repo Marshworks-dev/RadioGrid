@@ -292,6 +292,18 @@ test('Back goes to the step before, and saves nothing from the step it leaves', 
   assert.notEqual(w.document.documentElement.dataset.size, 'xlarge', 'and the radio is back to its saved look');
 });
 
+test('Stations: the step says where to search for a station no shelf has, by the name of the button in settings', async () => {
+  const w = newRadio();
+  await startSetup(w);
+  const hint = $(w, '#setup-stations #setup-more-stations');
+  assert.ok(hint, 'the Stations step has the pointer');
+  const button = $(w, '.stream-browse-btn').textContent.trim();
+  assert.ok(button, 'settings has its browse button');
+  assert.ok(hint.textContent.includes('Settings') && hint.textContent.includes(button), `names Settings and "${button}"`);
+  $(w, '#setup-shelves .sb-shelf').click();
+  assert.equal(hint.hidden, false, 'and it stays with a shelf open');
+});
+
 test('Stations: a shelf adds a station, Take off removes one, and both show on the list', async () => {
   const w = newRadio();
   await startSetup(w);

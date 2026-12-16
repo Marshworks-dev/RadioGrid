@@ -26,7 +26,7 @@ The first time you open RadioGrid, a bar above the stations says **Set up this r
 
 ![Setup's first step: the stations on this radio, with the Jazz shelf open below them](shots/setup-stations.webp)
 
-1. **Stations.** The stations already on the radio are listed at the top, each with **Take off**. Below them, tap a shelf such as **Jazz** or **News & talk**, tap a station's play button to hear it, and tap **+ Add**. A radio holds 1 to 8 stations.
+1. **Stations.** The stations already on the radio are listed at the top, each with **Take off**. Below them, tap a shelf such as **Jazz** or **News & talk**, tap a station's play button to hear it, and tap **+ Add**. A radio holds 1 to 8 stations. For a station that isn't on a shelf, finish setup, then [search for it](#find-a-station) from settings.
 2. **Look.** Pick **Standard**, **Low Vision** or **Simplest**. The radio changes behind the step as you pick, so you can see it. There are more choices in settings, under [Make it easier to see and use](#make-it-easier-to-see-and-use).
 3. **Lock.** Hide the Settings button (you'll practise the 5 taps on the logo first), set a 4-digit PIN, or leave both as they are.
 
