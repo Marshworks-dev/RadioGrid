@@ -106,7 +106,7 @@ html.is-desktop .overlay-body { font-size: 20px; }
   min-width: 100px;
   text-align: center;
 }
-.sleep-opt:active { background: var(--accent); color: var(--on-accent); }
+.sleep-opt:active { background: var(--control); color: var(--on-control); }
 .sleep-opt.cancel { border-color: var(--stop-active-text); color: var(--stop-active-text); }
 .sleep-opt.cancel[hidden] { display: none; }
 
@@ -127,7 +127,7 @@ html.is-desktop .overlay-body { font-size: 20px; }
   background: transparent;
   transition: background 0.15s, border-color 0.15s;
 }
-.pin-dot.filled { background: var(--accent); border-color: var(--accent); }
+.pin-dot.filled { background: var(--control); border-color: var(--control); }
 .pin-dot.wrong { background: var(--danger); border-color: var(--danger); }
 
 #pin-pad {
@@ -148,7 +148,7 @@ html.is-desktop .overlay-body { font-size: 20px; }
   cursor: pointer;
   transition: background 0.15s, transform 0.1s;
 }
-.pin-key:active { background: var(--accent); color: var(--on-accent); transform: scale(0.95); }
+.pin-key:active { background: var(--control); color: var(--on-control); transform: scale(0.95); }
 .pin-key-wide { font-size: 14px; font-weight: 700; }
 .pin-field-row { display: flex; gap: 8px; align-items: stretch; }
 .pin-field-row .s-input { flex: 1; min-width: 0; }

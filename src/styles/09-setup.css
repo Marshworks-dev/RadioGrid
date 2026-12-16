@@ -26,7 +26,7 @@
   font-weight: 800;
   cursor: pointer;
 }
-#setup-start { border: 2px solid var(--accent); background: var(--accent); color: var(--on-accent); }
+#setup-start { border: 2px solid var(--control); background: var(--control); color: var(--on-control); }
 #setup-not-now { border: 2px solid var(--header-sub); background: transparent; color: var(--header-text); }
 
 /* The steps: a sheet like the station browser's, in an overlay that scrolls
@@ -121,9 +121,9 @@
 }
 .setup-preset-name { display: block; font-size: 17px; font-weight: 800; }
 .setup-preset-words { display: block; margin-top: 2px; font-size: 14px; color: var(--settings-label); }
-/* Chosen: an accent edge and a tick, so it isn't colour alone. The empty
+/* Chosen: a thicker control-colour edge and a tick, so it isn't colour alone. The empty
    alt text keeps screen readers to "checked". */
-.setup-preset[aria-checked="true"] { border-width: 3px; border-color: var(--accent); }
+.setup-preset[aria-checked="true"] { border-width: 3px; border-color: var(--control); }
 .setup-preset[aria-checked="true"] .setup-preset-name::after { content: " \2713" / ""; }
 
 .setup-row { padding: 4px 0; }
@@ -144,7 +144,7 @@
   font-weight: 800;
   cursor: pointer;
 }
-.setup-actions .setup-next { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+.setup-actions .setup-next { border-color: var(--control); background: var(--control); color: var(--on-control); }
 
 @media (max-height: 480px) {
   .setup-step { padding: 8px; }

@@ -440,7 +440,7 @@ test('settings motion stays at 300 ms or less, and reduced motion keeps the ring
     for (const d of rule(sel).transition.match(/\d*\.?\d+s/g)) assert.ok(parseFloat(d) <= 0.3, `${sel}: ${d}`);
   }
   const reduced = media('(prefers-reduced-motion: reduce)');
-  assert.match(reduced, /\.s-changed \{ animation: none; box-shadow: 0 0 0 3px var\(--accent\); \}/);
+  assert.match(reduced, /\.s-changed \{ animation: none; box-shadow: 0 0 0 3px var\(--control\); \}/);
   assert.match(reduced, /html\.theme-fading, html\.theme-fading \* \{ transition: none !important; \}/);
 });
 

@@ -108,7 +108,7 @@
 /* "This changed": a brief accent ring on whatever a tap just changed. */
 .s-changed { animation: s-changed 1.2s ease-out; }
 @keyframes s-changed {
-  0%, 35% { box-shadow: 0 0 0 3px var(--accent); }
+  0%, 35% { box-shadow: 0 0 0 3px var(--control); }
   100% { box-shadow: 0 0 0 3px transparent; }
 }
 /* While the theme changes, colours cross-fade instead of flashing. */
@@ -134,9 +134,9 @@ html.theme-fading, html.theme-fading * {
   min-height: 44px;
   padding: 0 16px;
   border-radius: 8px;
-  border: 2px solid var(--accent);
+  border: 2px solid var(--control);
   background: transparent;
-  color: var(--accent-text);
+  color: var(--control-text);
   font: inherit;
   font-weight: 800;
   cursor: pointer;
@@ -190,7 +190,7 @@ html.theme-fading, html.theme-fading * {
   padding: 4px 8px;
   white-space: nowrap;
 }
-.emoji-tab.active { color: var(--accent-text); border-bottom-color: var(--accent); }
+.emoji-tab.active { color: var(--control-text); border-bottom-color: var(--control); }
 .emoji-grid {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
@@ -245,7 +245,7 @@ html.theme-fading, html.theme-fading * {
   cursor: pointer;
   transition: border-color 0.15s, transform 0.15s;
 }
-.color-chip.selected { border-color: var(--accent); transform: scale(1.15); }
+.color-chip.selected { border-color: var(--control); transform: scale(1.15); }
 .color-chip:active { transform: scale(0.9); }
 
 /* Add stream button */
@@ -263,7 +263,7 @@ html.theme-fading, html.theme-fading * {
   cursor: pointer;
   text-align: center;
 }
-.stream-add-btn:active { border-color: var(--accent); color: var(--accent); }
+.stream-add-btn:active { border-color: var(--control); color: var(--control); }
 .stream-add-row button:disabled { opacity: 0.45; cursor: not-allowed; }
 .stream-entry .url-error {
   font-size: 12px;
@@ -289,8 +289,8 @@ html.theme-fading, html.theme-fading * {
   padding: 10px 14px;
   border: none;
   border-radius: 10px;
-  background: var(--accent);
-  color: var(--on-accent);
+  background: var(--control);
+  color: var(--on-control);
   font-size: 15px;
   font-weight: 700;
   cursor: pointer;
@@ -371,8 +371,8 @@ html.theme-fading, html.theme-fading * {
   padding: 8px 14px;
   border-radius: 8px;
   border: none;
-  background: var(--accent);
-  color: var(--on-accent);
+  background: var(--control);
+  color: var(--on-control);
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
@@ -445,8 +445,8 @@ html.theme-fading, html.theme-fading * {
   padding: 6px 12px;
   border-radius: 8px;
   border: none;
-  background: var(--accent);
-  color: var(--on-accent);
+  background: var(--control);
+  color: var(--on-control);
   font-size: 14px;
   font-weight: 800;
   cursor: pointer;
@@ -611,8 +611,8 @@ html.theme-fading, html.theme-fading * {
 /* Chosen: as a chosen settings chip, plus a tick so it isn't colour alone.
    The empty alt text keeps screen readers to "checked". */
 .sb-mood[aria-checked="true"] {
-  border-color: var(--accent);
-  color: var(--accent-text);
+  border-color: var(--control);
+  color: var(--control-text);
 }
 .sb-mood[aria-checked="true"]::after { content: " \2713" / ""; }
 /* Shown in place of + Add for a station already on this radio. */
@@ -644,8 +644,8 @@ html.theme-fading, html.theme-fading * {
   padding: 13px;
   border-radius: 12px;
   border: none;
-  background: var(--accent);
-  color: var(--on-accent);
+  background: var(--control);
+  color: var(--on-control);
   font-size: 15px;
   font-weight: 900;
   cursor: pointer;

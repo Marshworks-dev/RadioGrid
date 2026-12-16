@@ -25,6 +25,13 @@
   /* Accent used as small text, and the colour of errors and LIVE. The light
      themes set darker ones so small text holds 4.5:1. */
   --accent-text: var(--accent);
+  /* Controls in settings, setup and the PIN pad: switches, chosen chips and
+     filled buttons (Apply, Search, + Add, Next). The standard themes use the
+     logo's blue family, since the amber accent filled in reads brown on the
+     light theme; every other theme points these back at its accent. */
+  --control: #59c4e5;
+  --on-control: #0c2039;
+  --control-text: var(--control);
   --danger: #ff6b6b;
 
   --header-bg: #0d0d1a;
@@ -78,6 +85,8 @@ html.theme-light {
   --btn-failed-bg: #ccccdd;
   --btn-failed-text: #444466;
   --accent-text: #8a5300;
+  --control: #1a3a6b;
+  --on-control: #ffffff;
   --danger: #b71c1c;
 
   --header-bg: #eaeaf4;
@@ -125,6 +134,9 @@ html.theme-light {
 html.theme-mono-dark {
   --accent: #b0b0b0;
   --on-accent: #111111;
+  --control: var(--accent);
+  --on-control: var(--on-accent);
+  --control-text: var(--accent-text);
 
   --header-bg: #0a0a0c;
   --header-text: #e0e0e0;
@@ -179,6 +191,9 @@ html.theme-mono-dark {
 html.theme-mono-light {
   --accent: #404040;
   --on-accent: #ffffff;
+  --control: var(--accent);
+  --on-control: var(--on-accent);
+  --control-text: var(--accent-text);
   --danger: #a03030;
 
   --header-bg: #f0eeeb;
@@ -238,6 +253,9 @@ html.theme-mono-light {
 html.theme-contrast-dark {
   --accent: #ffff00;
   --on-accent: #000000;
+  --control: var(--accent);
+  --on-control: var(--on-accent);
+  --control-text: var(--accent-text);
   --btn-mark: #ffff00;
   --btn-failed-bg: #000000;
   --btn-failed-text: #a6a6a6;
@@ -301,6 +319,9 @@ html.theme-contrast-dark {
 html.theme-contrast-light {
   --accent: #0000b0;
   --on-accent: #ffffff;
+  --control: var(--accent);
+  --on-control: var(--on-accent);
+  --control-text: var(--accent-text);
   --btn-mark: #000000;
   --btn-failed-bg: #ffffff;
   --btn-failed-text: #4a4a4a;
@@ -368,6 +389,9 @@ html.theme-night {
   color-scheme: dark;
   --accent: #d09440;
   --on-accent: #111111;
+  --control: var(--accent);
+  --on-control: var(--on-accent);
+  --control-text: var(--accent-text);
   --btn-mark: #d09440;
   --btn-failed-bg: #0e0904;
   --btn-failed-text: #987654;
