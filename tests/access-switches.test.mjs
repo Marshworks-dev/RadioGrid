@@ -264,7 +264,9 @@ test('Reset to defaults ends with the button showing, like a new radio', () => {
 });
 
 /** The touch blockers are added on DOMContentLoaded, after loadApp returns. */
-const loaded = (w) => new Promise((r) => w.document.readyState === 'loading' ? w.document.addEventListener('DOMContentLoaded', () => r()) : r());
+// 'complete', not just past 'loading': a document reads 'interactive' before
+// its DOMContentLoaded listeners (which add the touch handlers) have run.
+const loaded = (w) => new Promise((r) => w.document.readyState === 'complete' ? r() : w.addEventListener('load', () => r()));
 
 /** A touchmove (or Safari gesture) with this many fingers; returns whether
     the app cancelled it. jsdom has no TouchEvent, so `touches` is stubbed. */
