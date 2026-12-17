@@ -216,6 +216,17 @@ test('the privacy page beside the app is left to the browser too, never cached o
   assert.ok(!cacheUrls(env, CACHE_VERSION).some((u) => u.startsWith('privacy')), 'never cached');
 });
 
+test('the terms page beside the app is left to the browser too, never cached or answered with the shell', async () => {
+  const env = makeEnv({ ...HOSTED_FILES, 'terms/': 'terms page', 'terms/index.html': 'terms page' });
+  const { sw } = await update(env);
+  for (const path of ['terms', 'terms/', 'terms/index.html']) {
+    assert.equal(sw.fetch(SCOPE + path, { mode: 'navigate' }), null, `${path} online`);
+  }
+  env.online = false;
+  assert.equal(sw.fetch(SCOPE + 'terms/', { mode: 'navigate' }), null);
+  assert.ok(!cacheUrls(env, CACHE_VERSION).some((u) => u.startsWith('terms')), 'never cached');
+});
+
 test('a look-alike path such as feedbackx/ still gets the shell offline — unhappy path', async () => {
   const env = makeEnv();
   const { sw } = await update(env);
