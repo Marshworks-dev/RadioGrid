@@ -3,7 +3,7 @@
  * Checks the hosted app at radio.marshworks.dev serves what a listener needs:
  * the page compressed, with its CSP and no script the host added, a service worker whose cache name carries
  * the page's version (a half-finished deploy shows as a mismatch), the
- * manifest, the feedback, licenses and privacy pages and the icon. Read-only GETs, cache-busted.
+ * manifest, the feedback, licenses, privacy and terms pages and the icon. Read-only GETs, cache-busted.
  * Run daily by .github/workflows/live.yml, and after a deploy with
  * --expect-version, which also requires the live version to be package.json's.
  * Run with: node smoke-live.mjs [--base URL] [--expect-version [x.y.z]]
@@ -85,6 +85,10 @@ export async function checkLive(base = BASE, { fetch = globalThis.fetch, expectV
   const privacy = await get(base, 'privacy/', opts);
   if (privacy.error) fail(`privacy page: ${privacy.error}`);
   else if (!privacy.resp.ok) fail(`privacy page: HTTP ${privacy.resp.status}`);
+
+  const terms = await get(base, 'terms/', opts);
+  if (terms.error) fail(`terms page: ${terms.error}`);
+  else if (!terms.resp.ok) fail(`terms page: HTTP ${terms.resp.status}`);
 
   const icon = await get(base, 'icon-192.png', opts);
   if (icon.error) fail(`icon-192.png: ${icon.error}`);

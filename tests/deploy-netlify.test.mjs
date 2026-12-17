@@ -20,7 +20,7 @@ const TOKEN = 'nfp_test-token-never-printed';
 async function defaultBuild(opts) {
   const dir = mkdtempSync(join(tmpdir(), 'rg-netlify-test-'));
   try {
-    for (const f of [...SHELL_FILES, 'sw.js', 'feedback', 'licenses', 'privacy', 'twa/assetlinks.json', 'web']) cpSync(join(repo, f), join(dir, f), { recursive: true });
+    for (const f of [...SHELL_FILES, 'sw.js', 'feedback', 'licenses', 'privacy', 'terms', 'twa/assetlinks.json', 'web']) cpSync(join(repo, f), join(dir, f), { recursive: true });
     mkdirSync(join(dir, 'dist'));
     cpSync(join(repo, 'RadioGridXL.html'), join(dir, 'dist', 'RadioGridXL.html'));
     return await hostedFiles(dir, opts);
@@ -56,6 +56,12 @@ test('a build without the privacy page is refused — unhappy path', async () =>
   const files = await defaultBuild();
   assert.ok(files.some((f) => f.name === 'privacy/index.html'), 'the real build has it');
   assert.match(addressProblems(files.filter((f) => f.name !== 'privacy/index.html')).join('\n'), /no privacy\/index\.html/);
+});
+
+test('a build without the terms page is refused — unhappy path', async () => {
+  const files = await defaultBuild();
+  assert.ok(files.some((f) => f.name === 'terms/index.html'), 'the real build has it');
+  assert.match(addressProblems(files.filter((f) => f.name !== 'terms/index.html')).join('\n'), /no terms\/index\.html/);
 });
 
 test('a build without the licenses page is refused — unhappy path', async () => {

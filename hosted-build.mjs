@@ -32,6 +32,10 @@ export const LICENSES_PAGE = 'licenses/index.html'
 // page, and passed through by sw.js the same way.
 export const PRIVACY_PAGE = 'privacy/index.html'
 
+// The terms of use, linked from the privacy policy and the store listings.
+// Static and passed through by sw.js the same way.
+export const TERMS_PAGE = 'terms/index.html'
+
 // The Android app's Digital Asset Links statement. Chrome opens the app with
 // no URL bar only when the site vouches for the app's signing key here.
 // Served at /.well-known/.
@@ -45,15 +49,15 @@ export const SEARCH_FILES = ['robots.txt', 'sitemap.xml']
 // Everything in this repo a hosted copy is built from. src/ and build.mjs
 // make RadioGridXL.html; npm test would catch a src/ edit that was never
 // rebuilt, but this names the files instead.
-export const SHIPPED_INPUTS = ['RadioGridXL.html', 'src', 'build.mjs', 'profiles', 'sw.js', ...SHELL_FILES, 'feedback', 'licenses', 'privacy', 'guide', 'build-profile.mjs', 'hosted-build.mjs', ASSETLINKS, 'web']
+export const SHIPPED_INPUTS = ['RadioGridXL.html', 'src', 'build.mjs', 'profiles', 'sw.js', ...SHELL_FILES, 'feedback', 'licenses', 'privacy', 'terms', 'guide', 'build-profile.mjs', 'hosted-build.mjs', ASSETLINKS, 'web']
 
 /**
  * Every file a hosted copy serves, as [{ name, data }] with names relative to
  * the copy's root: the built default profile (dist/RadioGridXL.html, which
  * the caller builds first) as index.html with the CSP, the shell files, the
- * feedback, licenses and privacy pages, the Android app's assetlinks.json and
+ * feedback, licenses, privacy and terms pages, the Android app's assetlinks.json and
  * robots.txt + sitemap.xml, then sw.js stamped with a hash of the shell. The
- * feedback, licenses and privacy pages aren't in the hash: sw.js never caches
+ * feedback, licenses, privacy and terms pages aren't in the hash: sw.js never caches
  * them.
  */
 export async function hostedFiles(repo) {
@@ -63,11 +67,12 @@ export async function hostedFiles(repo) {
   const feedback = { name: FEEDBACK_PAGE, data: await readFile(join(repo, FEEDBACK_PAGE)) }
   const licenses = { name: LICENSES_PAGE, data: await readFile(join(repo, LICENSES_PAGE)) }
   const privacy = { name: PRIVACY_PAGE, data: await readFile(join(repo, PRIVACY_PAGE)) }
+  const terms = { name: TERMS_PAGE, data: await readFile(join(repo, TERMS_PAGE)) }
   const sw = { name: 'sw.js', data: stampCacheVersion(await readFile(join(repo, 'sw.js'), 'utf8'), shell) }
   const appLinks = [{ name: ASSETLINKS_PATH, data: await readFile(join(repo, ASSETLINKS)) }]
   const search = []
   for (const name of SEARCH_FILES) search.push({ name, data: await readFile(join(repo, 'web', name)) })
-  return [...shell, feedback, licenses, privacy, ...appLinks, ...search, sw]
+  return [...shell, feedback, licenses, privacy, terms, ...appLinks, ...search, sw]
 }
 
 /* server.js's policy, minus frame-ancestors (browsers ignore it in a meta

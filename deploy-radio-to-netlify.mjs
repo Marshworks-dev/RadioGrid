@@ -27,7 +27,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'nod
 import { join, dirname } from 'node:path'
 import { tmpdir } from 'node:os'
 import { fileURLToPath } from 'node:url'
-import { hostedFiles, SHIPPED_INPUTS, FEEDBACK_PAGE, LICENSES_PAGE, PRIVACY_PAGE, ASSETLINKS_PATH } from './hosted-build.mjs'
+import { hostedFiles, SHIPPED_INPUTS, FEEDBACK_PAGE, LICENSES_PAGE, PRIVACY_PAGE, TERMS_PAGE, ASSETLINKS_PATH } from './hosted-build.mjs'
 import { feedbackQrSvg, FEEDBACK_URL } from './make-feedback-qr.mjs'
 
 export const HOST = 'radio.marshworks.dev'
@@ -54,6 +54,7 @@ export function addressProblems(files) {
   if (!byName.has(FEEDBACK_PAGE)) problems.push(`the build has no ${FEEDBACK_PAGE}, so the QR would open a missing page.`)
   if (!byName.has(LICENSES_PAGE)) problems.push(`the build has no ${LICENSES_PAGE}, so the address in settings would open a missing page.`)
   if (!byName.has(PRIVACY_PAGE)) problems.push(`the build has no ${PRIVACY_PAGE}, so the store listings' privacy policy link would open a missing page.`)
+  if (!byName.has(TERMS_PAGE)) problems.push(`the build has no ${TERMS_PAGE}, so the privacy policy's terms link would open a missing page.`)
   problems.push(...assetlinksProblems(byName.get(ASSETLINKS_PATH)))
   return problems
 }
