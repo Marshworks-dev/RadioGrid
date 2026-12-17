@@ -1,9 +1,8 @@
 /**
  * The meta-test for the promise checks. It fails when:
  *   - a breaker in tests/promise-breakers.mjs names a check file that doesn't exist;
- *   - with the private promise list (PROMISES.md) on disk: a line is malformed,
- *     its `test:` check is missing, or it has no breaker. A public checkout has
- *     no PROMISES.md, so those two tests skip there; the breakers still run;
+ *   - a line in PROMISES.md is malformed, its `test:` check is missing, or it
+ *     has no breaker;
  *   - a breaker's `find` text isn't in its file exactly once (the code moved,
  *     so the breaker would silently break nothing);
  *   - a check fails on an untouched copy of the repo (so its failures below
@@ -26,9 +25,7 @@ import { shardJobs } from './promise-shard.mjs';
 const repo = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SKIP = new Set(['.git', 'node_modules', 'android', 'dist', '.claude']);
 
-// The promise list is kept privately; the checks and breakers are public.
 const PROMISES_FILE = join(repo, 'PROMISES.md');
-const listOpts = { skip: !existsSync(PROMISES_FILE) && 'no PROMISES.md in this checkout' };
 
 /** PROMISES.md lines as { text, check } with check 'judge' or a path. */
 function promises() {
@@ -75,13 +72,13 @@ test('every breaker names a check file that exists', () => {
   for (const b of BREAKERS) assert.ok(existsSync(join(repo, b.check)), `breaker "${b.name}" names ${b.check}, which does not exist`);
 });
 
-test('every promise line is well formed and every test: check exists', listOpts, () => {
+test('every promise line is well formed and every test: check exists', () => {
   const list = promises();
   assert.ok(list.length >= 1);
   for (const p of list) if (p.check !== 'judge') assert.ok(existsSync(join(repo, p.check)), `${p.check} (for "${p.text}") does not exist`);
 });
 
-test('every test: promise has at least one breaker, and every breaker belongs to a promise', listOpts, () => {
+test('every test: promise has at least one breaker, and every breaker belongs to a promise', () => {
   const checks = new Set(promises().filter((p) => p.check !== 'judge').map((p) => p.check));
   for (const c of checks) assert.ok(BREAKERS.some((b) => b.check === c), `no breaker for ${c}`);
   for (const b of BREAKERS) assert.ok(checks.has(b.check), `breaker "${b.name}" names ${b.check}, which no promise uses`);
