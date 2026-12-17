@@ -52,7 +52,7 @@ const foreignMarkers = (text) => [
 const remotePackages = (pbxproj) => [...pbxproj.matchAll(/isa = XCRemoteSwiftPackageReference;[^}]*?repositoryURL = "?([^";]+)/g)].map((m) => m[1]);
 const filesUnder = (dir, only = /./) => readdirSync(new URL(dir, root), { recursive: true, withFileTypes: true })
   .filter((d) => d.isFile() && only.test(d.name)).map((d) => readFileSync(`${d.parentPath}/${d.name}`, 'utf-8'));
-const NOTICE = '© 2026 MarshWorks LLC. Free software under the GNU GPL v3, with no warranty.Source code and licenses: radio.marshworks.dev/licenses';
+const NOTICE = '© 2026 MarshWorks LLC. Free software under the GNU GPL v3, with no warranty.Source code, licenses, privacy and terms: radio.marshworks.dev/licenses';
 
 test('settings name the GPL and the licenses page, as text with nothing to tap', () => {
   const w = loadApp();
