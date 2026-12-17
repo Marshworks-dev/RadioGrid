@@ -51,6 +51,14 @@ test('the terms and the privacy policy link each other', () => {
   assert.match(read(PRIVACY_PAGE), /href="\.\.\/terms\/"/);
 });
 
+test('the licenses page, which settings names, and the feedback page link both policies', () => {
+  for (const path of ['licenses/index.html', 'feedback/index.html']) {
+    assert.match(read(path), /href="\.\.\/privacy\/"/, `${path} links the privacy policy`);
+    assert.match(read(path), /href="\.\.\/terms\/"/, `${path} links the terms`);
+  }
+  assert.match(read('src/shell.html'), /licenses, privacy and terms: radio\.marshworks\.dev<wbr>\/licenses/, 'settings says where to find them');
+});
+
 test('both policy pages carry a real, past "Last reviewed" date', () => {
   for (const path of [PRIVACY_PAGE, TERMS_PAGE]) assert.equal(reviewProblem(read(path)), null, path);
 });
