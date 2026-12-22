@@ -31,6 +31,16 @@ const ID_MAX = 64; // stream ids; checked with .length, so an emoji counts as 2
 /* The default name before v7.24.0. validateConfig() maps it to RadioGrid. */
 const OLD_DEFAULT_ORG_NAME = 'RadioGridXL';
 
+/* Shelf stations whose stream moved: the address a radio may have saved, and
+   the station's own new one. validateConfig() swaps an exact match, so a
+   button added before the move plays again. Add a line only when the station
+   itself publishes the new address and the old one is dead. A Map, because
+   the key looked up is untrusted text. */
+const MOVED_STREAMS = new Map([
+  // Jazz 88 KBEM, 2026-12-21
+  ['https://kbem-live.streamguys1.com/kbem_aac', 'https://kbem-live-a.edge.audiocdn.com/12437_128k']
+]);
+
 /** `text` cut to at most `max` characters, never splitting an emoji. */
 function clip(text, max) {
   const chars = Array.from(text);
@@ -114,6 +124,7 @@ function validateConfig(s) {
         // in case a legacy or tampered/imported config carries a non-http(s)
         // scheme (e.g. javascript:). Blank anything that fails.
         out.url = typeof st.url === 'string' && isValidStreamUrl(st.url) ? st.url : '';
+        if (MOVED_STREAMS.has(out.url)) out.url = MOVED_STREAMS.get(out.url);
         // An emoji is a few code units; anything longer isn't one.
         if (typeof st.emoji === 'string' && st.emoji.length <= EMOJI_MAX) out.emoji = st.emoji;
         if (PALETTE.some(p => p.id === st.color)) out.color = st.color;

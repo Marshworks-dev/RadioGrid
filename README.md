@@ -147,4 +147,4 @@ Issues are welcome: bugs, stations that stopped working, anything confusing. Cod
 
 ## Version
 
-v7.28.1
+v7.28.2

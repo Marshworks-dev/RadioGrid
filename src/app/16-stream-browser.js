@@ -37,7 +37,7 @@ const SHELVES = [
     { "name": "Venice Classic Radio", "sub": "Classical · Italy", "url": "https://uk2.streamingpulse.com/ssl/vcr1" }
   ] },
   { "id": "jazz", "label": "Jazz", "icon": "🎷", "stations": [
-    { "name": "Jazz 88 KBEM", "sub": "Jazz · Minneapolis", "url": "https://kbem-live.streamguys1.com/kbem_aac" },
+    { "name": "Jazz 88 KBEM", "sub": "Jazz · Minneapolis", "url": "https://kbem-live-a.edge.audiocdn.com/12437_128k" },
     { "name": "Jazz24", "sub": "Jazz · Seattle", "url": "https://knkx-live-a.edge.audiocdn.com/6285_128k" },
     { "name": "WBGO", "sub": "Jazz · Newark", "url": "https://ais-sa8.cdnstream1.com/3629_128.mp3" },
     { "name": "KUVO Jazz", "sub": "Jazz · Denver", "url": "https://kuvo.streamguys1.com/kuvo-aac-128" },
