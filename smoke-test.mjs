@@ -124,7 +124,11 @@ const cdnPatterns = ['cdn.', 'cdnjs.', 'unpkg.com', 'jsdelivr.net', 'googleapis.
 const shelvesStart = src.indexOf('/* === SHELVES');
 const shelvesEnd = src.indexOf('/* === END SHELVES === */');
 const codeOnly = shelvesStart >= 0 && shelvesEnd > shelvesStart ? src.slice(0, shelvesStart) + src.slice(shelvesEnd) : src;
-const hasCdn = cdnPatterns.some(p => codeOnly.includes(p));
+// A shelf station's exact address may appear once more in the code, as where a
+// moved station went (MOVED_STREAMS). Only the quoted address itself is left out.
+const shelfUrls = [...src.slice(shelvesStart, shelvesEnd).matchAll(/"url": "([^"]+)"/g)].map(m => m[1]);
+const withoutShelfUrls = shelfUrls.reduce((code, url) => code.replaceAll(`'${url}']`, "'']"), codeOnly);
+const hasCdn = cdnPatterns.some(p => withoutShelfUrls.includes(p));
 assert(!hasCdn, 'No CDN references');
 
 // fetch() is allowed only for the stream browser (Radio Browser API discovery).
