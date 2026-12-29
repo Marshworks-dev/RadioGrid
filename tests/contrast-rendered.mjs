@@ -145,7 +145,9 @@ const settle = (page) => page.evaluate(() => new Promise((resolve) => {
 test('rendered text holds WCAG AA (7:1 in High Contrast) in every theme, size and screen shape, on every screen and dialog', { timeout: 300000 }, async () => {
   const problems = [];
   const setupSeen = new Set();
-  for (const screen of SCREENS) {
+  // The shapes run side by side, each in its own browser: nearly all of the
+  // time goes on waiting for frames to be drawn, not on the processor.
+  await Promise.all(SCREENS.map(async (screen) => {
     // Reduce Motion so dialogs appear at once, at full strength.
     const { page, close } = await openApp({ reducedMotion: 'reduce', viewport: { width: screen.width, height: screen.height } });
     try {
@@ -230,7 +232,7 @@ test('rendered text holds WCAG AA (7:1 in High Contrast) in every theme, size an
     } finally {
       await close();
     }
-  }
+  }));
   assert.deepEqual([...new Set(problems)], [], 'text below the contrast the promise sets');
   assert.deepEqual(Object.keys(SETUP_SCREENS).filter((name) => !setupSeen.has(name)), [], 'every setup screen was looked at');
 });

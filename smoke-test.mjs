@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Smoke test for RadioGridXL
- * No external dependencies — runs with plain Node.js (v18+).
+ * No external dependencies — runs with plain Node.js, the major in .nvmrc.
  * Usage: node smoke-test.mjs
  */
 

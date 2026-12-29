@@ -46,8 +46,9 @@ jobs:
           node-version-file: .nvmrc # the same Node major as local runs; smoke-test.mjs checks it
           cache: npm
       - run: npm ci
-      # Chromium for the promise checks; --with-deps pulls its system libraries.
-      - run: npx playwright install --with-deps chromium
+      # Chromium for the promise checks; --with-deps pulls its system libraries,
+      # --only-shell skips the full browser, which headless runs never open.
+      - run: npx playwright install --with-deps --only-shell chromium
       - run: npm test
 
   breakers:
@@ -67,7 +68,7 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps --only-shell chromium
       - run: node --test tests/promises.test.mjs
 
   # The required check. `if: always()` makes it report even when a job above

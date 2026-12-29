@@ -122,10 +122,11 @@ npm run build
 # Open directly in a browser
 open RadioGridXL.html
 
-# Tests (Node.js 22.22.2+ or 24.15.0+ — jsdom 30's engines floor). The shipped HTML stays zero-dependency; jsdom is a
-# dev-only dependency used by the behavioral tests.
-npm install          # once, to fetch jsdom
-npm test             # smoke (static, no deps) + jsdom behavioral tests
+# Tests, on the Node.js major in .nvmrc (npm test fails on any other). The shipped HTML stays zero-dependency; these
+# are dev-only: jsdom for the behavioral tests, Playwright's Chromium for the ones that need a real browser.
+npm install          # once
+npx playwright install chromium  # once, and after a Playwright bump
+npm test             # smoke (static, no deps) + behavioral and browser tests
 node smoke-test.mjs  # smoke tests alone — still runs with no npm deps
 npm run guide:capture  # retake the guide's and project page's screenshots (headless Chromium, cwebp)
 npm run check:shelves  # play the start of every starter-shelf station (network; run before a release)
