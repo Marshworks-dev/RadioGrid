@@ -111,5 +111,6 @@ const server = createServer(async (req, res) => {
 
 // All interfaces, so the Docker container's published port reaches it.
 server.listen(PORT, '0.0.0.0', () => {
-  console.log(`RadioGridXL serving on http://0.0.0.0:${PORT}`)
+  // The bound port, which differs from PORT when that is 0 (any free port).
+  console.log(`RadioGridXL serving on http://0.0.0.0:${server.address().port}`)
 })

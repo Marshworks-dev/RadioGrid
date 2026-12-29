@@ -9,7 +9,7 @@
  * tests/layout.test.mjs, and how text really wraps and clips is verified on a
  * real Android WebView.
  *
- * Why jsdom (the project's only dev dependency): it's the standard Node DOM
+ * Why jsdom: it's the standard Node DOM
  * implementation; hand-rolling enough of the DOM + LocalStorage to run the app
  * is not realistic. The shipped RadioGridXL.html stays zero-dependency.
  */

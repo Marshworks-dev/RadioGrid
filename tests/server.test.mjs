@@ -1,5 +1,5 @@
 /**
- * server.js (Docker host) — boots the real server on a spare port and checks
+ * server.js (Docker host) — boots the real server on a free port and checks
  * it survives malformed input and sends security headers.
  * Run with: npm run test:dom
  */
@@ -11,18 +11,29 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
 const repo = join(dirname(fileURLToPath(import.meta.url)), '..');
-const PORT = 39000 + Math.floor(Math.random() * 900);
+let port;
 let proc;
 
 before(async () => {
+  // PORT=0: the system picks a free port. A random pick from a fixed range can
+  // land on one already in use (Linux hands out 32768-60999 to outgoing
+  // connections, such as the browser tests'), and the server then can't start.
   proc = spawn(process.execPath, [join(repo, 'server.js')], {
-    env: { ...process.env, PORT: String(PORT) },
+    env: { ...process.env, PORT: '0' },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
   // Wait for the listen log line rather than sleeping a fixed time.
   await new Promise((resolve, reject) => {
-    proc.stdout.on('data', (d) => { if (String(d).includes('serving on')) resolve(); });
-    proc.on('exit', (code) => reject(new Error('server exited early: ' + code)));
+    let out = '';
+    let err = '';
+    proc.stdout.on('data', (d) => {
+      out += d;
+      const m = out.match(/serving on http:\/\/[^:]+:(\d+)\n/);
+      if (m) { port = Number(m[1]); resolve(); }
+    });
+    proc.stderr.on('data', (d) => { err += d; });
+    // 'close', not 'exit': by then all of stderr, which says why, has arrived.
+    proc.on('close', (code) => reject(new Error(`server exited early: ${code}\n${err}`)));
   });
 });
 
@@ -31,7 +42,7 @@ after(() => proc && proc.kill());
 /** Raw GET — node's fetch would reject/normalize a malformed path client-side. */
 function get(path) {
   return new Promise((resolve, reject) => {
-    const req = request({ host: '127.0.0.1', port: PORT, path, method: 'GET' }, (res) => {
+    const req = request({ host: '127.0.0.1', port, path, method: 'GET' }, (res) => {
       let body = '';
       res.on('data', (c) => { body += c; });
       res.on('end', () => resolve({ status: res.statusCode, headers: res.headers, body }));

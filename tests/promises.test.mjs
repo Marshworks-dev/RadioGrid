@@ -106,13 +106,18 @@ test('each check passes on an untouched copy, then fails with each of its breake
     ...BREAKERS.map((b) => ({ check: b.check, breaker: b })),
   ], process.env.PROMISE_SHARD);
   const results = [];
-  // A few at a time: the browser checks each start Chromium.
-  for (let i = 0; i < jobs.length; i += 4) {
-    results.push(...await Promise.all(jobs.slice(i, i + 4).map(async (job) => {
+  // Four at a time, since the browser checks each start Chromium. Each worker
+  // takes the next run as soon as it's free: the contrast check takes minutes
+  // and most others seconds, so fixed batches of four sat mostly idle.
+  const queue = [...jobs];
+  const worker = async () => {
+    for (let job = queue.shift(); job; job = queue.shift()) {
       const dir = copyRepo(job.breaker);
-      try { return { ...job, ...await run(dir, job.check) }; } finally { rmSync(dir, { recursive: true, force: true }); }
-    })));
-  }
+      try { results.push({ ...job, ...await run(dir, job.check) }); } finally { rmSync(dir, { recursive: true, force: true }); }
+    }
+  };
+  await Promise.all([1, 2, 3, 4].map(worker));
+  assert.equal(results.length, jobs.length, 'every run finished');
   const problems = [];
   for (const r of results) {
     if (!r.breaker && r.code !== 0) problems.push(`${r.check} fails on an untouched copy:\n${r.tail}`);
